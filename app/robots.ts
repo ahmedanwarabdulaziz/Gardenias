@@ -14,6 +14,7 @@ export default function robots(): MetadataRoute.Robots {
           '/api/',
           '/_next/',
           '/admin/dashboard/',
+          '/account/',
         ],
       },
       {
@@ -22,6 +23,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           '/admin/',
           '/api/',
+          '/account/',
         ],
       },
     ],

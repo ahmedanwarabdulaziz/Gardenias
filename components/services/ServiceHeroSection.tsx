@@ -2,6 +2,8 @@
 
 import { Box, Container, Typography, Chip, Breadcrumbs, Link, Button } from '@mui/material';
 import { House, CaretRight, Calendar } from 'phosphor-react';
+import Image from 'next/image';
+import NextLink from 'next/link';
 
 interface ServiceHeroSectionProps {
   title: string;
@@ -9,7 +11,7 @@ interface ServiceHeroSectionProps {
   heroImage?: string;
   categoryName?: string;
   sessionDurations?: { duration: number; price: number }[];
-  bookingLink?: string;
+  slug?: string;
 }
 
 export default function ServiceHeroSection({
@@ -18,7 +20,7 @@ export default function ServiceHeroSection({
   heroImage,
   categoryName,
   sessionDurations,
-  bookingLink,
+  slug,
 }: ServiceHeroSectionProps) {
   const lowestPrice = sessionDurations && sessionDurations.length > 0
     ? Math.min(...sessionDurations.map(d => d.price))
@@ -29,12 +31,7 @@ export default function ServiceHeroSection({
       sx={{
         position: 'relative',
         minHeight: { xs: '500px', md: '600px' },
-        backgroundImage: heroImage
-          ? `url(${heroImage})`
-          : 'linear-gradient(135deg, #008d80 0%, #007067 100%)',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat',
+        background: heroImage ? undefined : 'linear-gradient(135deg, #008d80 0%, #007067 100%)',
         display: 'flex',
         alignItems: 'center',
         overflow: 'hidden',
@@ -50,6 +47,17 @@ export default function ServiceHeroSection({
         },
       }}
     >
+      {heroImage && (
+        <Box
+          component={Image}
+          src={heroImage}
+          alt={title}
+          fill
+          priority
+          sizes="100vw"
+          sx={{ objectFit: 'cover', objectPosition: 'center', zIndex: 0 }}
+        />
+      )}
       <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 2, py: { xs: 6, md: 8 } }}>
         {/* Breadcrumbs */}
         <Breadcrumbs
@@ -158,12 +166,10 @@ export default function ServiceHeroSection({
         <Box sx={{ display: 'flex', flexDirection: { xs: 'column', lg: 'row' }, gap: 4, alignItems: { xs: 'flex-start', lg: 'flex-end' } }}>
           {/* Left Side - Book Now Button */}
           <Box sx={{ flex: 1 }}>
-            {bookingLink && (
+            {slug && (
               <Button
-                component="a"
-                href={bookingLink}
-                target="_blank"
-                rel="noopener noreferrer"
+                component={NextLink}
+                href={`/book?service=${slug}`}
                 startIcon={<Calendar size={24} weight="fill" />}
                 sx={{
                   bgcolor: '#008d80',

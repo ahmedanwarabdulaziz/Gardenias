@@ -1,7 +1,14 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
+import dynamic from 'next/dynamic';
+import type {
+  BookingService,
+  BookingServiceVariation as ServiceVariation,
+  ServiceCategory,
+  SquareStaffMember,
+} from '@/lib/bookingPublicData';
 import {
   Box,
   Container,
@@ -35,50 +42,16 @@ import {
   CreditCard as CreditCardIcon,
   Lock as LockIcon,
 } from '@mui/icons-material';
-import SquareCardForm from './SquareCardForm';
+import { createClient } from '@/lib/supabase/client';
 
-// ─── Types ───────────────────────────────────────────────────────────────────
-
-interface ServiceVariation {
-  variationId: string;
-  variationName: string;
-  version: string;
-  durationMinutes: number | null;
-  priceCents: number | null;
-  currency: string;
-}
-
-interface BookingService {
-  id: string;
-  name: string;
-  slug: string;
-  shortDescription: string;
-  categoryId: string;
-  categoryName: string;
-  squareItemId: string;
-  variations: ServiceVariation[];
-  displayOrder: number;
-}
-
-interface ServiceCategory {
-  categoryId: string;
-  categoryName: string;
-  services: BookingService[];
-}
-
-interface StaffMember {
-  id: string;
-  displayName: string;
-  jobTitle: string;
-}
-
-interface SquareStaffMember {
-  id: string;
-  displayName: string;
-  jobTitle: string;
-  profileImageUrl: string | null;
-  isBookable: boolean;
-}
+const SquareCardForm = dynamic(() => import('./SquareCardForm'), {
+  ssr: false,
+  loading: () => (
+    <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+      <CircularProgress size={20} sx={{ color: '#008d80' }} />
+    </Box>
+  ),
+});
 
 interface Availability {
   startAt: string;
@@ -99,16 +72,28 @@ interface CustomerDetails {
   note: string;
 }
 
-interface FirebaseStaffMember {
-  squareTeamMemberId?: string;
-  name?: string;
-  title?: string;
-  picture?: string;
+interface BookingFlowProps {
+  initialCategories?: ServiceCategory[];
+  initialLocationId?: string | null;
 }
 
 type BookingPath = 'service' | 'practitioner' | null;
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
+// Every selectable "card" in this flow is a styled Box, not a native button
+// (custom hover/selected states are easier to express that way). That means
+// none of them are keyboard-operable by default — this makes Enter/Space
+// trigger the same action a click would, so the whole flow works without a
+// mouse. Pass `disabled` for cards that are only conditionally clickable
+// (e.g. "previous week" at the start of the calendar).
+function onActivateKey(action: () => void, disabled?: boolean) {
+  return (e: React.KeyboardEvent) => {
+    if (disabled) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      action();
+    }
+  };
+}
 
 function formatPrice(cents: number | null, currency: string): string {
   if (cents === null) return 'Contact for pricing';
@@ -135,8 +120,43 @@ function formatSlotTime(isoString: string) {
   });
 }
 
+function formatDateKey(dateInput: Date | string): string {
+  const date = typeof dateInput === 'string' ? new Date(dateInput) : new Date(dateInput);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
 
-// ─── Step labels per path ────────────────────────────────────────────────────
+function getWeekStart(dateInput: Date | string): Date {
+  const date = typeof dateInput === 'string' ? new Date(dateInput) : new Date(dateInput);
+  const day = date.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  date.setDate(date.getDate() + diff);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+function getWeekCacheKey(
+  dateInput: Date | string,
+  variationId: string,
+  staffId?: string | null,
+): string {
+  return `${variationId}:${staffId || 'any'}:${formatDateKey(getWeekStart(dateInput))}`;
+}
+
+function groupAvailabilitiesByDate(availabilities: Availability[]): Record<string, Availability[]> {
+  return availabilities.reduce<Record<string, Availability[]>>((grouped, availability) => {
+    const key = formatDateKey(availability.startAt);
+    if (!grouped[key]) {
+      grouped[key] = [];
+    }
+    grouped[key].push(availability);
+    return grouped;
+  }, {});
+}
+
+// â”€â”€â”€ Step labels per path â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const pathASteps = [
   { label: 'How to Book', icon: <AutoAwesome /> },
@@ -158,7 +178,7 @@ const pathBSteps = [
   { label: 'Confirmation', icon: <CheckCircle /> },
 ];
 
-// ─── Shared Styles ───────────────────────────────────────────────────────────
+// â”€â”€â”€ Shared Styles â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 const cardStyle = {
   p: { xs: 3, md: 5 },
@@ -192,26 +212,32 @@ const textFieldSx = {
   '& .MuiInputLabel-root.Mui-focused': { color: '#008d80' },
 };
 
-// ═════════════════════════════════════════════════════════════════════════════
+// â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ
 // Main Component
-// ═════════════════════════════════════════════════════════════════════════════
+// â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ
 
-export default function BookingFlow() {
+export default function BookingFlow({
+  initialCategories = [],
+  initialLocationId = null,
+}: BookingFlowProps) {
   const searchParams = useSearchParams();
 
-  // ─── Core State ──────────────────────────────────────────────────────────
+  // â”€â”€â”€ Core State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [bookingPath, setBookingPath] = useState<BookingPath>(null);
   const [activeStep, setActiveStep] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // ─── Data ────────────────────────────────────────────────────────────────
-  const [categories, setCategories] = useState<ServiceCategory[]>([]);
-  const [locationId, setLocationId] = useState<string | null>(null);
+  // â”€â”€â”€ Data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  const [categories, setCategories] = useState<ServiceCategory[]>(initialCategories);
+  const [locationId, setLocationId] = useState<string | null>(initialLocationId);
   const [squareStaff, setSquareStaff] = useState<SquareStaffMember[]>([]);
   const [availabilities, setAvailabilities] = useState<Availability[]>([]);
+  const [weeklyAvailabilityCache, setWeeklyAvailabilityCache] = useState<
+    Record<string, Record<string, Availability[]>>
+  >({});
 
-  // ─── Selections ──────────────────────────────────────────────────────────
+  // â”€â”€â”€ Selections â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [selectedService, setSelectedService] = useState<BookingService | null>(null);
   const [selectedVariation, setSelectedVariation] = useState<ServiceVariation | null>(null);
   const [selectedStaff, setSelectedStaff] = useState<SquareStaffMember | null>(null);
@@ -224,8 +250,9 @@ export default function BookingFlow() {
     phone: '',
     note: '',
   });
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-  // ─── UI State ────────────────────────────────────────────────────────────
+  // â”€â”€â”€ UI State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
   const [bookingResult, setBookingResult] = useState<Record<string, unknown> | null>(null);
   const [dateAvailability, setDateAvailability] = useState<Record<string, 'available' | 'unavailable' | 'loading'>>({});
@@ -233,7 +260,7 @@ export default function BookingFlow() {
   // Tracks days where selected staff is full BUT another practitioner is free
   const [dateAnyStaffAvail, setDateAnyStaffAvail] = useState<Record<string, boolean>>({});
 
-  // ─── Card / Payment State ──────────────────────────────────────────────────
+  // â”€â”€â”€ Card / Payment State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [savedCardId, setSavedCardId] = useState<string | null>(null);
   const [savedCustomerId, setSavedCustomerId] = useState<string | null>(null);
   const [cardSaving, setCardSaving] = useState(false);
@@ -251,7 +278,29 @@ export default function BookingFlow() {
     return d;
   });
 
-  // ─── Pre-selection from URL param ────────────────────────────────────────
+  // â”€â”€â”€ Pre-fill from a signed-in customer's profile (silent enhancement;
+  //     guests are completely unaffected) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) return;
+      setIsLoggedIn(true);
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('first_name, last_name, phone')
+        .eq('id', user.id)
+        .single();
+      setCustomerDetails((prev) => ({
+        ...prev,
+        firstName: prev.firstName || profile?.first_name || '',
+        lastName: prev.lastName || profile?.last_name || '',
+        email: prev.email || user.email || '',
+        phone: prev.phone || profile?.phone || '',
+      }));
+    });
+  }, []);
+
+  // â”€â”€â”€ Pre-selection from URL param â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   useEffect(() => {
     const serviceSlug = searchParams.get('service');
     if (serviceSlug) {
@@ -269,7 +318,7 @@ export default function BookingFlow() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeStep, calendarWeekStart, selectedVariation, selectedStaff]);
 
-  // Fetch services — called only when user selects a path or via pre-selection
+  // Fetch services â€” called only when user selects a path or via pre-selection
   const fetchBookingServices = async (preSelectSlug?: string) => {
     if (categories.length > 0) {
       // Already loaded, just handle pre-selection
@@ -284,6 +333,7 @@ export default function BookingFlow() {
       if (data.error) throw new Error(data.error);
       const cats = data.categories || [];
       setCategories(cats);
+      setLocationId(data.locationId || null);
 
       if (preSelectSlug) {
         // Find and pre-select the service
@@ -320,69 +370,55 @@ export default function BookingFlow() {
     }
   };
 
-  // Fetch locationId — deferred until actually needed (date/time step)
+  // Fetch locationId â€” deferred until actually needed (date/time step)
   const fetchLocationId = async (): Promise<string | null> => {
     if (locationId) return locationId;
     try {
-      const res = await fetch('/api/square/services');
+      const res = await fetch('/api/booking/services');
       const data = await res.json();
       const loc = data.locationId || null;
       setLocationId(loc);
+      if (Array.isArray(data.categories) && data.categories.length > 0 && categories.length === 0) {
+        setCategories(data.categories as ServiceCategory[]);
+      }
       return loc;
     } catch {
       return null;
     }
   };
 
-  // Fetch staff assigned to a specific service variation
-  const fetchServiceStaff = useCallback(async (squareItemId: string) => {
+  // Prefer locally-configured practitioners and only fall back to Square when needed.
+  const fetchServiceStaff = useCallback(async (service: BookingService) => {
+    const localStaff = service.practitioners || [];
+    if (localStaff.length > 0) {
+      setSquareStaff(localStaff);
+      return;
+    }
+
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/square/service-staff?itemId=${squareItemId}`);
+      const res = await fetch(`/api/square/service-staff?itemId=${service.squareItemId}`);
       const data = await res.json();
       if (data.error) throw new Error(data.error);
-      // staff stored in data.staff (used to build assignedSquareIds below)
-
-      // Fetch CMS staff from Firebase (for picture enrichment when squareTeamMemberId is linked)
-      const fbStaffRes = await fetch('/api/booking/staff');
-      const fbStaffData = await fbStaffRes.json();
-      const fbStaff: FirebaseStaffMember[] = fbStaffData.staff || [];
-
-      // Fetch Square team (source of truth for which staff are bookable)
-      const teamRes = await fetch('/api/square/team');
-      const teamData = await teamRes.json();
-      const squareTeamList: SquareStaffMember[] = teamData.staff || [];
-
-      // Filter to only staff assigned to this service
-      const assignedSquareIds = new Set((data.staff || []).map((s: StaffMember) => s.id));
-      const filteredStaff = squareTeamList
-        .filter(s => assignedSquareIds.has(s.id))
-        .map(s => {
-          // Overlay Firebase picture/name/title if squareTeamMemberId is linked
-          const fbMatch = fbStaff.find((fs) => fs.squareTeamMemberId === s.id);
-          if (fbMatch) {
-            return {
-              ...s,
-              displayName: fbMatch.name || s.displayName,
-              jobTitle: fbMatch.title || s.jobTitle,
-              profileImageUrl: fbMatch.picture || s.profileImageUrl,
-            };
-          }
-          return s;
-        });
-
-      setSquareStaff(filteredStaff);
+      setSquareStaff((data.staff || []) as SquareStaffMember[]);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load staff');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [categories.length]);
 
   // Fetch availability for a given date
   const fetchAvailability = useCallback(async (date: string) => {
     if (!selectedVariation) return;
+
+    const cacheKey = getWeekCacheKey(date, selectedVariation.variationId, selectedStaff?.id || null);
+    const cachedWeek = weeklyAvailabilityCache[cacheKey];
+    if (cachedWeek) {
+      setAvailabilities(cachedWeek[date] || []);
+      return;
+    }
 
     setLoading(true);
     setError(null);
@@ -416,83 +452,101 @@ export default function BookingFlow() {
       setLoading(false);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedVariation, selectedStaff, locationId]);
+  }, [selectedVariation, selectedStaff, locationId, weeklyAvailabilityCache]);
 
-  // Pre-check which 7 days in the current week have availability
+  // Pre-check the entire week with one Square request instead of one per day.
   const fetchWeekAvailability = useCallback(async (weekStart: Date) => {
     if (!selectedVariation) return;
+
     setLoadingDates(true);
-    const loc = locationId || await fetchLocationId();
-    if (!loc) { setLoadingDates(false); return; }
+    setError(null);
 
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const checks: Record<string, 'available' | 'unavailable'> = {};
-    const promises = [];
+    try {
+      const loc = locationId || await fetchLocationId();
+      if (!loc) throw new Error('Could not determine location');
 
-    for (let i = 0; i < 7; i++) {
-      const day = new Date(weekStart);
-      day.setDate(day.getDate() + i);
-      const y = day.getFullYear();
-      const m = String(day.getMonth() + 1).padStart(2, '0');
-      const d = String(day.getDate()).padStart(2, '0');
-      const key = `${y}-${m}-${d}`;
-      if (day < today) { checks[key] = 'unavailable'; continue; }
-      const start = new Date(day); start.setHours(0, 0, 0, 0);
-      const end = new Date(day); end.setDate(end.getDate() + 1); end.setHours(0, 0, 0, 0);
-      promises.push(
-        fetch('/api/square/availability', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            serviceVariationId: selectedVariation.variationId,
-            teamMemberId: selectedStaff?.id || undefined,
-            locationId: loc,
-            startDate: start.toISOString(),
-            endDate: end.toISOString(),
-          }),
-        })
-          .then(r => r.json())
-          .then(data => { checks[key] = (data.availabilities?.length > 0) ? 'available' : 'unavailable'; })
-          .catch(() => { checks[key] = 'unavailable'; })
+      const normalizedWeekStart = new Date(weekStart);
+      normalizedWeekStart.setHours(0, 0, 0, 0);
+      const weekEnd = new Date(normalizedWeekStart);
+      weekEnd.setDate(weekEnd.getDate() + 7);
+      weekEnd.setHours(0, 0, 0, 0);
+
+      const res = await fetch('/api/square/availability', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          serviceVariationId: selectedVariation.variationId,
+          teamMemberId: selectedStaff?.id || undefined,
+          locationId: loc,
+          startDate: normalizedWeekStart.toISOString(),
+          endDate: weekEnd.toISOString(),
+        }),
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+
+      const weekAvailabilities = (data.availabilities || []) as Availability[];
+      const grouped = groupAvailabilitiesByDate(weekAvailabilities);
+      const cacheKey = getWeekCacheKey(
+        normalizedWeekStart,
+        selectedVariation.variationId,
+        selectedStaff?.id || null,
       );
-    }
+      setWeeklyAvailabilityCache((prev) => ({ ...prev, [cacheKey]: grouped }));
 
-    await Promise.all(promises);
-    setDateAvailability(prev => ({ ...prev, ...checks }));
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const checks: Record<string, 'available' | 'unavailable'> = {};
 
-    // Secondary check: days full for selected staff — do any other staff have slots?
-    if (selectedStaff) {
-      const unavailableKeys = Object.entries(checks)
-        .filter(([, v]) => v === 'unavailable')
-        .map(([k]) => k);
-      const anyStaffChecks: Record<string, boolean> = {};
-      await Promise.all(
-        unavailableKeys.map(key => {
-          const [y, m, d] = key.split('-').map(Number);
-          const start = new Date(y, m - 1, d); start.setHours(0, 0, 0, 0);
-          const end = new Date(y, m - 1, d + 1); end.setHours(0, 0, 0, 0);
-          return fetch('/api/square/availability', {
+      for (let i = 0; i < 7; i++) {
+        const day = new Date(normalizedWeekStart);
+        day.setDate(day.getDate() + i);
+        const key = formatDateKey(day);
+        checks[key] = day < today ? 'unavailable' : grouped[key]?.length ? 'available' : 'unavailable';
+      }
+
+      setDateAvailability((prev) => ({ ...prev, ...checks }));
+
+      if (selectedDate && getWeekCacheKey(selectedDate, selectedVariation.variationId, selectedStaff?.id || null) === cacheKey) {
+        setAvailabilities(grouped[selectedDate] || []);
+      }
+
+      if (selectedStaff) {
+        const unavailableKeys = Object.entries(checks)
+          .filter(([, value]) => value === 'unavailable')
+          .map(([key]) => key);
+
+        if (unavailableKeys.length > 0) {
+          const anyStaffRes = await fetch('/api/square/availability', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              serviceVariationId: selectedVariation!.variationId,
-              teamMemberId: undefined,
+              serviceVariationId: selectedVariation.variationId,
               locationId: loc,
-              startDate: start.toISOString(),
-              endDate: end.toISOString(),
+              startDate: normalizedWeekStart.toISOString(),
+              endDate: weekEnd.toISOString(),
             }),
-          })
-            .then(r => r.json())
-            .then(data => { anyStaffChecks[key] = (data.availabilities?.length > 0); })
-            .catch(() => { anyStaffChecks[key] = false; });
-        })
-      );
-      setDateAnyStaffAvail(prev => ({ ...prev, ...anyStaffChecks }));
-    }
+          });
+          const anyStaffData = await anyStaffRes.json();
+          const anyStaffGrouped = groupAvailabilitiesByDate(
+            (anyStaffData.availabilities || []) as Availability[],
+          );
+          const anyStaffChecks: Record<string, boolean> = {};
 
-    setLoadingDates(false);
+          for (const key of unavailableKeys) {
+            anyStaffChecks[key] = Boolean(anyStaffGrouped[key]?.length);
+          }
+
+          setDateAnyStaffAvail((prev) => ({ ...prev, ...anyStaffChecks }));
+        }
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load weekly availability');
+    } finally {
+      setLoadingDates(false);
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedVariation, selectedStaff, locationId]);
+  }, [selectedVariation, selectedStaff, locationId, selectedDate]);
 
   // Save card on file for no-show protection
   const saveCardOnFile = async (token: string, verificationToken: string) => {
@@ -567,7 +621,7 @@ export default function BookingFlow() {
     }
   }, [selectedDate, activeStep, fetchAvailability]);
 
-  // ─── Navigation ──────────────────────────────────────────────────────────
+  // â”€â”€â”€ Navigation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const steps = bookingPath === 'practitioner' ? pathBSteps : pathASteps;
 
   const handleSelectPath = (path: BookingPath) => {
@@ -579,22 +633,22 @@ export default function BookingFlow() {
 
   const handleNext = () => {
     if (activeStep === 1 && bookingPath === 'service') {
-      // After selecting service — fetch staff
+      // After selecting service â€” fetch staff
       if (selectedService) {
-        fetchServiceStaff(selectedService.squareItemId);
+        fetchServiceStaff(selectedService);
       }
       setActiveStep(2);
     } else if (activeStep === 2 && bookingPath === 'service') {
-      // After selecting practitioner — go to date
+      // After selecting practitioner â€” go to date
       setActiveStep(3);
     } else if (activeStep === 3) {
-      // After date/time — go to details
+      // After date/time â€” go to details
       setActiveStep(4);
     } else if (activeStep === 4) {
-      // After customer details — go to payment
+      // After customer details â€” go to payment
       setActiveStep(5);
     } else if (activeStep === 5) {
-      // After payment — submit booking
+      // After payment â€” submit booking
       createBooking();
     } else {
       setActiveStep(prev => prev + 1);
@@ -624,14 +678,14 @@ export default function BookingFlow() {
   };
 
 
-  // ═════════════════════════════════════════════════════════════════════════
+  // â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ
   // Render
-  // ═════════════════════════════════════════════════════════════════════════
+  // â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ
 
   return (
     <Box sx={{ minHeight: '80vh', py: { xs: 4, md: 8 } }}>
       <Container maxWidth="md">
-        {/* ─── Header ───────────────────────────────────────────────── */}
+        {/* â”€â”€â”€ Header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
         <Box sx={{ textAlign: 'center', mb: { xs: 4, md: 6 } }}>
           <Typography
             component="h1"
@@ -656,7 +710,7 @@ export default function BookingFlow() {
           </Typography>
         </Box>
 
-        {/* ─── Stepper (shown after path selection) ─────────────────── */}
+        {/* â”€â”€â”€ Stepper (shown after path selection) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
         {bookingPath && (
           <Stepper
             activeStep={activeStep}
@@ -686,16 +740,16 @@ export default function BookingFlow() {
           </Stepper>
         )}
 
-        {/* ─── Error ────────────────────────────────────────────────── */}
+        {/* â”€â”€â”€ Error â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
         {error && (
           <Alert severity="error" sx={{ mb: 3, borderRadius: '12px' }} onClose={() => setError(null)}>
             {error}
           </Alert>
         )}
 
-        {/* ═══════════════════════════════════════════════════════════ */}
+        {/* â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */}
         {/* STEP 0: Choose Your Path                                   */}
-        {/* ═══════════════════════════════════════════════════════════ */}
+        {/* â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */}
         {activeStep === 0 && !bookingPath && (
           <Fade in>
             <Box>
@@ -719,6 +773,9 @@ export default function BookingFlow() {
                   {/* Card: Book by Service */}
                   <Box
                     onClick={() => handleSelectPath('service')}
+                    onKeyDown={onActivateKey(() => handleSelectPath('service'))}
+                    role="button"
+                    tabIndex={0}
                     sx={{
                       p: { xs: 3.5, md: 4.5 },
                       borderRadius: '20px',
@@ -784,6 +841,9 @@ export default function BookingFlow() {
                   {/* Card: Book by Practitioner */}
                   <Box
                     onClick={() => handleSelectPath('practitioner')}
+                    onKeyDown={onActivateKey(() => handleSelectPath('practitioner'))}
+                    role="button"
+                    tabIndex={0}
                     sx={{
                       p: { xs: 3.5, md: 4.5 },
                       borderRadius: '20px',
@@ -846,7 +906,7 @@ export default function BookingFlow() {
                         fontFamily: '"Playfair Display", serif',
                         fontWeight: 700,
                         fontSize: { xs: '1.2rem', md: '1.4rem' },
-                        color: '#999',
+                        color: '#767676',
                         mb: 1,
                       }}
                     >
@@ -864,14 +924,35 @@ export default function BookingFlow() {
                     </Typography>
                   </Box>
                 </Box>
+
+                <Box
+                  sx={{
+                    mt: 4,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 1,
+                    color: '#888',
+                  }}
+                >
+                  <CreditCardIcon sx={{ fontSize: '1.1rem' }} />
+                  <Typography
+                    sx={{
+                      fontFamily: '"Source Sans Pro", sans-serif',
+                      fontSize: '0.85rem',
+                    }}
+                  >
+                    A card is required to hold your spot — you won&apos;t be charged unless you no-show.
+                  </Typography>
+                </Box>
               </Card>
             </Box>
           </Fade>
         )}
 
-        {/* ═══════════════════════════════════════════════════════════ */}
-        {/* PATH A — STEP 1: Select Service (Categorized)             */}
-        {/* ═══════════════════════════════════════════════════════════ */}
+        {/* â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */}
+        {/* PATH A â€” STEP 1: Select Service (Categorized)             */}
+        {/* â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */}
         {activeStep === 1 && bookingPath === 'service' && (
           <Fade in>
             <Card sx={cardStyle}>
@@ -904,6 +985,14 @@ export default function BookingFlow() {
                             expandedCategory === category.categoryId ? null : category.categoryId
                           )
                         }
+                        onKeyDown={onActivateKey(() =>
+                          setExpandedCategory(
+                            expandedCategory === category.categoryId ? null : category.categoryId
+                          )
+                        )}
+                        role="button"
+                        tabIndex={0}
+                        aria-expanded={expandedCategory === category.categoryId}
                         sx={{
                           display: 'flex',
                           alignItems: 'center',
@@ -953,7 +1042,7 @@ export default function BookingFlow() {
                               sx={{
                                 fontFamily: '"Source Sans Pro", sans-serif',
                                 fontSize: '0.8rem',
-                                color: '#999',
+                                color: '#767676',
                               }}
                             >
                               {category.services.length} service{category.services.length !== 1 ? 's' : ''}
@@ -963,7 +1052,7 @@ export default function BookingFlow() {
                         {expandedCategory === category.categoryId ? (
                           <ExpandLess sx={{ color: '#008d80' }} />
                         ) : (
-                          <ExpandMore sx={{ color: '#999' }} />
+                          <ExpandMore sx={{ color: '#767676' }} />
                         )}
                       </Box>
 
@@ -987,6 +1076,19 @@ export default function BookingFlow() {
                                     setSelectedVariation(service.variations[0]);
                                   }
                                 }}
+                                onKeyDown={onActivateKey(() => {
+                                  if (service.variations.length > 1) {
+                                    setSelectedService(
+                                      selectedService?.id === service.id ? null : service
+                                    );
+                                    setSelectedVariation(null);
+                                  } else {
+                                    setSelectedService(service);
+                                    setSelectedVariation(service.variations[0]);
+                                  }
+                                })}
+                                role="button"
+                                tabIndex={0}
                                 sx={{
                                   p: { xs: 2, md: 2.5 },
                                   borderRadius: '14px',
@@ -1079,7 +1181,7 @@ export default function BookingFlow() {
                                           setSelectedService(service);
                                           setSelectedVariation(service.variations[0]);
                                           // Auto-advance
-                                          fetchServiceStaff(service.squareItemId);
+                                          fetchServiceStaff(service);
                                           setActiveStep(2);
                                         }}
                                         icon={<ArrowForward sx={{ fontSize: '0.85rem' }} />}
@@ -1124,9 +1226,16 @@ export default function BookingFlow() {
                                         onClick={() => {
                                           setSelectedVariation(variation);
                                           // Auto-advance to practitioner step
-                                          fetchServiceStaff(service.squareItemId);
+                                          fetchServiceStaff(service);
                                           setActiveStep(2);
                                         }}
+                                        onKeyDown={onActivateKey(() => {
+                                          setSelectedVariation(variation);
+                                          fetchServiceStaff(service);
+                                          setActiveStep(2);
+                                        })}
+                                        role="button"
+                                        tabIndex={0}
                                         sx={{
                                           p: 2,
                                           borderRadius: '12px',
@@ -1216,16 +1325,16 @@ export default function BookingFlow() {
           </Fade>
         )}
 
-        {/* ═══════════════════════════════════════════════════════════ */}
-        {/* PATH A — STEP 2: Choose Practitioner                      */}
-        {/* ═══════════════════════════════════════════════════════════ */}
+        {/* â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */}
+        {/* PATH A â€” STEP 2: Choose Practitioner                      */}
+        {/* â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */}
         {activeStep === 2 && bookingPath === 'service' && (
           <Fade in>
             <Card sx={cardStyle}>
               <Typography sx={stepTitle}>Choose Your Practitioner</Typography>
               <Typography sx={stepSubtitle}>
                 Select a practitioner for {selectedService?.name || 'your service'}
-                {selectedVariation?.variationName ? ` — ${selectedVariation.variationName}` : ''}
+                {selectedVariation?.variationName ? ` â€” ${selectedVariation.variationName}` : ''}
               </Typography>
 
               {loading ? (
@@ -1242,6 +1351,13 @@ export default function BookingFlow() {
                       setSelectedStaff(null);
                       setActiveStep(3);
                     }}
+                    onKeyDown={onActivateKey(() => {
+                      setSelectedStaff(null);
+                      setActiveStep(3);
+                    })}
+                    role="button"
+                    tabIndex={0}
+                    aria-pressed={selectedStaff === null}
                     sx={{
                       p: 3,
                       borderRadius: '20px',
@@ -1330,6 +1446,13 @@ export default function BookingFlow() {
                         setSelectedStaff(member);
                         setActiveStep(3);
                       }}
+                      onKeyDown={onActivateKey(() => {
+                        setSelectedStaff(member);
+                        setActiveStep(3);
+                      })}
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={selectedStaff?.id === member.id}
                       sx={{
                         p: 3,
                         borderRadius: '20px',
@@ -1436,7 +1559,7 @@ export default function BookingFlow() {
                       sx={{
                         fontFamily: '"Source Sans Pro", sans-serif',
                         fontSize: '0.9rem',
-                        color: '#999',
+                        color: '#767676',
                         textAlign: 'center',
                         py: 2,
                       }}
@@ -1450,9 +1573,9 @@ export default function BookingFlow() {
           </Fade>
         )}
 
-        {/* ═══════════════════════════════════════════════════════════ */}
+        {/* â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */}
         {/* STEP 3: Pick Date & Time                                   */}
-        {/* ═══════════════════════════════════════════════════════════ */}
+        {/* â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */}
         {activeStep === 3 && (
           <Fade in>
             <Card sx={cardStyle}>
@@ -1461,7 +1584,7 @@ export default function BookingFlow() {
                 Choose when you&apos;d like your appointment
               </Typography>
 
-              {/* ── Week Navigator Header ── */}
+              {/* â”€â”€ Week Navigator Header â”€â”€ */}
               {(() => {
                 const weekEnd = new Date(calendarWeekStart);
                 weekEnd.setDate(weekEnd.getDate() + 6);
@@ -1478,6 +1601,17 @@ export default function BookingFlow() {
                         setSelectedDate('');
                         setSelectedSlot(null);
                       }}
+                      onKeyDown={onActivateKey(() => {
+                        const prev = new Date(calendarWeekStart);
+                        prev.setDate(prev.getDate() - 7);
+                        setCalendarWeekStart(prev);
+                        setSelectedDate('');
+                        setSelectedSlot(null);
+                      }, isFirstWeek)}
+                      role="button"
+                      tabIndex={isFirstWeek ? -1 : 0}
+                      aria-disabled={isFirstWeek}
+                      aria-label="Previous week"
                       sx={{ cursor: isFirstWeek ? 'not-allowed' : 'pointer', p: 1, borderRadius: '8px', opacity: isFirstWeek ? 0.3 : 1, '&:hover': !isFirstWeek ? { bgcolor: 'rgba(0,141,128,0.08)' } : {} }}
                     >
                       <ArrowBack sx={{ color: '#008d80' }} />
@@ -1485,7 +1619,7 @@ export default function BookingFlow() {
                     <Box sx={{ textAlign: 'center' }}>
                       <Typography sx={{ fontFamily: '"Playfair Display", serif', fontWeight: 700, fontSize: '1.15rem', color: '#333' }}>
                         {calendarWeekStart.toLocaleDateString('en-CA', { month: 'long', day: 'numeric' })}
-                        {' – '}
+                        {' â€“ '}
                         {weekEnd.toLocaleDateString('en-CA', { month: 'long', day: 'numeric', year: 'numeric' })}
                       </Typography>
                     </Box>
@@ -1497,6 +1631,16 @@ export default function BookingFlow() {
                         setSelectedDate('');
                         setSelectedSlot(null);
                       }}
+                      onKeyDown={onActivateKey(() => {
+                        const next = new Date(calendarWeekStart);
+                        next.setDate(next.getDate() + 7);
+                        setCalendarWeekStart(next);
+                        setSelectedDate('');
+                        setSelectedSlot(null);
+                      })}
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Next week"
                       sx={{ cursor: 'pointer', p: 1, borderRadius: '8px', '&:hover': { bgcolor: 'rgba(0,141,128,0.08)' } }}
                     >
                       <ArrowForward sx={{ color: '#008d80' }} />
@@ -1505,14 +1649,14 @@ export default function BookingFlow() {
                 );
               })()}
 
-              {/* ── 7-Day Week Cards ── */}
+              {/* â”€â”€ 7-Day Week Cards â”€â”€ */}
               {(() => {
                 const today = new Date(); today.setHours(0, 0, 0, 0);
                 const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
                 const monthLabels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
                 return (
-                  <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 1.5, mb: 3 }}>
+                  <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(4, 1fr)', sm: 'repeat(7, 1fr)' }, gap: { xs: 1, sm: 1.5 }, mb: 3 }}>
                     {Array.from({ length: 7 }, (_, i) => {
                       const dayDate = new Date(calendarWeekStart);
                       dayDate.setDate(dayDate.getDate() + i);
@@ -1543,6 +1687,22 @@ export default function BookingFlow() {
                             setSelectedSlot(null);
                             fetchAvailability(dateKey);
                           }}
+                          onKeyDown={onActivateKey(() => {
+                            if (hasOtherStaff) {
+                              setSelectedStaff(null);
+                              setSelectedDate(dateKey);
+                              setSelectedSlot(null);
+                              fetchAvailability(dateKey);
+                              return;
+                            }
+                            setSelectedDate(dateKey);
+                            setSelectedSlot(null);
+                            fetchAvailability(dateKey);
+                          }, isUnavailable && !hasOtherStaff)}
+                          role="button"
+                          tabIndex={isUnavailable && !hasOtherStaff ? -1 : 0}
+                          aria-disabled={isUnavailable && !hasOtherStaff}
+                          aria-pressed={isSelected}
                           sx={{
                             borderRadius: '16px',
                             display: 'flex',
@@ -1582,7 +1742,7 @@ export default function BookingFlow() {
                           }}
                         >
                           {/* Day label */}
-                          <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontWeight: 700, fontSize: '0.7rem', color: isSelected ? '#008d80' : hasOtherStaff ? '#d97706' : isPast ? '#ccc' : '#999', textTransform: 'uppercase', letterSpacing: '0.06em', mb: 0.5 }}>
+                          <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontWeight: 700, fontSize: '0.7rem', color: isSelected ? '#008d80' : hasOtherStaff ? '#d97706' : isPast ? '#ccc' : '#767676', textTransform: 'uppercase', letterSpacing: '0.06em', mb: 0.5 }}>
                             {dayLabels[i]}
                           </Typography>
 
@@ -1622,7 +1782,7 @@ export default function BookingFlow() {
                                   <Typography sx={{ fontSize: '0.5rem', fontWeight: 700, color: '#ef4444', textTransform: 'uppercase', letterSpacing: '0.04em', lineHeight: 1 }}>Full</Typography>
                                 </Box>
                                 <Box sx={{ px: 1, py: 0.35, borderRadius: '5px', bgcolor: '#f59e0b', width: '98%', textAlign: 'center', boxShadow: '0 2px 4px rgba(245,158,11,0.2)' }}>
-                                  <Typography sx={{ fontSize: '0.55rem', fontWeight: 800, color: 'white', textTransform: 'uppercase', letterSpacing: '0.02em', lineHeight: 1 }}>Others Free ↗</Typography>
+                                  <Typography sx={{ fontSize: '0.55rem', fontWeight: 800, color: 'white', textTransform: 'uppercase', letterSpacing: '0.02em', lineHeight: 1 }}>Others Free â†—</Typography>
                                 </Box>
                               </>
                             )}
@@ -1634,12 +1794,12 @@ export default function BookingFlow() {
                 );
               })()}
 
-              {/* ── Legend ── */}
+              {/* â”€â”€ Legend â”€â”€ */}
               <Box sx={{ display: 'flex', gap: 2, mb: 3, flexWrap: 'wrap', alignItems: 'center' }}>
                 {[
                   { color: '#008d80', label: 'Available', bg: 'rgba(0,141,128,0.1)', text: 'Open' },
                   { color: '#ef4444', label: 'Fully Booked', bg: '#fef2f2', text: 'Full' },
-                  { color: 'white', label: 'Others free — tap to switch practitioner', bg: '#f59e0b', text: 'Others Free ↗' },
+                  { color: 'white', label: 'Others free â€” tap to switch practitioner', bg: '#f59e0b', text: 'Others Free â†—' },
                 ].map(({ color, label, bg, text }) => (
                   <Box key={label} sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
                     <Box sx={{ px: 0.8, py: 0.3, borderRadius: '5px', bgcolor: bg }}>
@@ -1650,11 +1810,11 @@ export default function BookingFlow() {
                 ))}
               </Box>
 
-              {/* ── Time Slots ── */}
+              {/* â”€â”€ Time Slots â”€â”€ */}
               {selectedDate && (
                 <Box>
                   <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontWeight: 700, fontSize: '1rem', color: '#333', mb: 2 }}>
-                    Available Times — {new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' })}
+                    Available Times â€” {new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' })}
                   </Typography>
                   {loading ? (
                     <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
@@ -1683,6 +1843,10 @@ export default function BookingFlow() {
                             <Box
                               key={i}
                               onClick={() => setSelectedSlot(isSelected ? null : slot)}
+                              onKeyDown={onActivateKey(() => setSelectedSlot(isSelected ? null : slot))}
+                              role="button"
+                              tabIndex={0}
+                              aria-pressed={isSelected}
                               sx={{
                                 px: 2.5,
                                 py: 1.5,
@@ -1732,9 +1896,9 @@ export default function BookingFlow() {
           </Fade>
         )}
 
-        {/* ═══════════════════════════════════════════════════════════ */}
+        {/* â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */}
         {/* STEP 4: Customer Details                                   */}
-        {/* ═══════════════════════════════════════════════════════════ */}
+        {/* â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */}
         {activeStep === 4 && (
           <Fade in>
             <Card sx={cardStyle}>
@@ -1769,12 +1933,12 @@ export default function BookingFlow() {
                 <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontWeight: 600, color: '#333' }}>
                   {selectedService?.name}{' '}
                   {selectedVariation?.variationName && selectedVariation.variationName !== 'Regular'
-                    ? `— ${selectedVariation.variationName}`
+                    ? `â€” ${selectedVariation.variationName}`
                     : ''}
                 </Typography>
                 <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', color: '#666', fontSize: '0.95rem' }}>
                   {selectedStaff ? `with ${selectedStaff.displayName}` : 'Any available practitioner'}
-                  {' • '}
+                  {' â€¢ '}
                   {selectedSlot
                     ? new Date(selectedSlot.startAt).toLocaleDateString('en-CA', {
                         weekday: 'long',
@@ -1796,7 +1960,7 @@ export default function BookingFlow() {
                   >
                     {formatPrice(selectedVariation.priceCents, selectedVariation.currency)}
                     {selectedVariation.durationMinutes
-                      ? ` • ${formatDuration(selectedVariation.durationMinutes)}`
+                      ? ` â€¢ ${formatDuration(selectedVariation.durationMinutes)}`
                       : ''}
                   </Typography>
                 )}
@@ -1853,9 +2017,9 @@ export default function BookingFlow() {
           </Fade>
         )}
 
-        {/* ═══════════════════════════════════════════════════════════ */}
+        {/* â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */}
         {/* STEP 5: Payment Details (No-Show Protection)               */}
-        {/* ═══════════════════════════════════════════════════════════ */}
+        {/* â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */}
         {activeStep === 5 && (
           <Fade in>
             <Card sx={cardStyle}>
@@ -1912,12 +2076,12 @@ export default function BookingFlow() {
                 <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontWeight: 600, color: '#333' }}>
                   {selectedService?.name}{' '}
                   {selectedVariation?.variationName && selectedVariation.variationName !== 'Regular'
-                    ? `— ${selectedVariation.variationName}`
+                    ? `â€” ${selectedVariation.variationName}`
                     : ''}
                 </Typography>
                 <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', color: '#666', fontSize: '0.95rem' }}>
                   {selectedStaff ? `with ${selectedStaff.displayName}` : 'Any available practitioner'}
-                  {' • '}
+                  {' â€¢ '}
                   {selectedSlot
                     ? new Date(selectedSlot.startAt).toLocaleDateString('en-CA', {
                         weekday: 'long',
@@ -1939,7 +2103,7 @@ export default function BookingFlow() {
                   >
                     {formatPrice(selectedVariation.priceCents, selectedVariation.currency)}
                     {selectedVariation.durationMinutes
-                      ? ` • ${formatDuration(selectedVariation.durationMinutes)}`
+                      ? ` â€¢ ${formatDuration(selectedVariation.durationMinutes)}`
                       : ''}
                   </Typography>
                 )}
@@ -2046,9 +2210,9 @@ export default function BookingFlow() {
           </Fade>
         )}
 
-        {/* ═══════════════════════════════════════════════════════════ */}
+        {/* â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */}
         {/* STEP 6: Confirmation                                       */}
-        {/* ═══════════════════════════════════════════════════════════ */}
+        {/* â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */}
         {activeStep === 6 && (
           <Fade in>
             <Card sx={{ ...cardStyle, textAlign: 'center', py: { xs: 3, md: 5 } }}>
@@ -2170,6 +2334,35 @@ export default function BookingFlow() {
                 </Box>
               )}
 
+              {!isLoggedIn && (
+                <Box
+                  sx={{
+                    mt: 4,
+                    p: 2.5,
+                    borderRadius: '12px',
+                    bgcolor: 'rgba(0,141,128,0.04)',
+                    maxWidth: 450,
+                    mx: 'auto',
+                  }}
+                >
+                  <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', color: '#666', mb: 1 }}>
+                    Want faster booking next time? Save your details with a free account.
+                  </Typography>
+                  <Button
+                    component="a"
+                    href="/account/register"
+                    sx={{
+                      color: '#008d80',
+                      textTransform: 'none',
+                      fontFamily: '"Source Sans Pro", sans-serif',
+                      fontWeight: 700,
+                    }}
+                  >
+                    Create an account
+                  </Button>
+                </Box>
+              )}
+
               <Button
                 component="a"
                 href="/"
@@ -2195,7 +2388,7 @@ export default function BookingFlow() {
           </Fade>
         )}
 
-        {/* ─── Navigation Buttons ───────────────────────────────────── */}
+        {/* â”€â”€â”€ Navigation Buttons â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
         {activeStep > 0 && activeStep < 6 && (
           <Box
             sx={{
@@ -2262,3 +2455,7 @@ export default function BookingFlow() {
     </Box>
   );
 }
+
+
+
+

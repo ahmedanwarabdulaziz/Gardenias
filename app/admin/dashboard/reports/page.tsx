@@ -125,7 +125,7 @@ export default function ReportsPage() {
       )}
 
       <Grid container spacing={3} mb={4}>
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <Paper sx={{ p: 3, display: 'flex', borderRadius: 2, background: 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)', color: 'white' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', mr: 2 }}>
               <AttachMoney sx={{ fontSize: 48, opacity: 0.8 }} />
@@ -138,7 +138,7 @@ export default function ReportsPage() {
           </Paper>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <Paper sx={{ p: 3, display: 'flex', borderRadius: 2, background: 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)', color: 'white' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', mr: 2 }}>
               <CalendarToday sx={{ fontSize: 40, opacity: 0.8 }} />
@@ -151,7 +151,7 @@ export default function ReportsPage() {
           </Paper>
         </Grid>
 
-        <Grid item xs={12} sm={6} md={4}>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
           <Paper sx={{ p: 3, display: 'flex', borderRadius: 2, background: 'linear-gradient(135deg, #ff9966 0%, #ff5e62 100%)', color: 'white' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', mr: 2 }}>
               <TrendingUp sx={{ fontSize: 48, opacity: 0.8 }} />

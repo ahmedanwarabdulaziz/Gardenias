@@ -1,12 +1,10 @@
 import { MetadataRoute } from 'next';
+import { getPublicServices, getPublicStaff } from '@/lib/publicSiteData';
 import { SITE_CONFIG } from '@/lib/seo/config';
-import { PublicCategoryService } from '@/lib/publicCategoryService';
-import { PublicStaffService } from '@/lib/publicStaffService';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_CONFIG.baseUrl;
-  
-  // Static pages
+
   const staticPages: MetadataRoute.Sitemap = [
     {
       url: baseUrl,
@@ -38,16 +36,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 0.9,
     },
+    {
+      url: `${baseUrl}/book`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/faq`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    },
   ];
 
-  // Dynamic service pages
   let servicePages: MetadataRoute.Sitemap = [];
   try {
-    const services = await PublicCategoryService.getPublicServices();
+    const services = await getPublicServices();
     servicePages = services
-      .filter(service => service.isActive && service.slug)
-      .map(service => ({
-        url: `${baseUrl}/services/${service.slug}`,
+      .filter((service) => service.isActive && (service.slug || service.id))
+      .map((service) => ({
+        url: `${baseUrl}/services/${service.slug || service.id}`,
         lastModified: new Date(),
         changeFrequency: 'monthly' as const,
         priority: 0.7,
@@ -56,14 +65,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error('Error generating service sitemap entries:', error);
   }
 
-  // Dynamic staff pages
   let staffPages: MetadataRoute.Sitemap = [];
   try {
-    const staff = await PublicStaffService.getPublicStaff();
+    const staff = await getPublicStaff();
     staffPages = staff
-      .filter(member => member.slug) // Only include staff with slugs
-      .map(member => ({
-        url: `${baseUrl}/staff/${member.slug}`,
+      .filter((member) => member.slug || member.id)
+      .map((member) => ({
+        url: `${baseUrl}/staff/${member.slug || member.id}`,
         lastModified: new Date(),
         changeFrequency: 'monthly' as const,
         priority: 0.7,
@@ -74,5 +82,3 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [...staticPages, ...servicePages, ...staffPages];
 }
-
-

@@ -1,13 +1,22 @@
+﻿import { cache } from 'react';
+import { Box, Card, CardContent, Chip, Container, Typography } from '@mui/material';
 import { notFound } from 'next/navigation';
-import { Box, Container, Typography, Chip, Card, CardContent } from '@mui/material';
 import Script from 'next/script';
 import StaffHeroSection from '@/components/staff/StaffHeroSection';
 import StaffServicesSection from '@/components/staff/StaffServicesSection';
-import { PublicStaffService } from '@/lib/publicStaffService';
-import { PublicCategoryService } from '@/lib/publicCategoryService';
-import { generateMetadata as generateSEOMetadata } from '@/lib/seo/utils';
-import { generatePersonSchema, generateBreadcrumbSchema } from '@/lib/seo/utils';
+import {
+  getPublicCategories,
+  getPublicStaffSummaries,
+  getServicesByStaffId,
+  getStaffBySlug,
+} from '@/lib/publicSiteData';
 import { SITE_CONFIG } from '@/lib/seo/config';
+import {
+  generateBreadcrumbSchema,
+  generateMetadata as generateSEOMetadata,
+  generatePersonSchema,
+  getOrganizationSchema,
+} from '@/lib/seo/utils';
 
 interface StaffPageProps {
   params: Promise<{
@@ -15,68 +24,74 @@ interface StaffPageProps {
   }>;
 }
 
+const getStaffPageData = cache(async (slug: string) => {
+  const staff = await getStaffBySlug(slug);
+
+  if (!staff) {
+    return null;
+  }
+
+  const [services, categories] = await Promise.all([
+    getServicesByStaffId(staff.id),
+    getPublicCategories(),
+  ]);
+
+  const serviceCategoryIds = [...new Set(services.map((service) => service.categoryId))];
+  const practitionerCategories = categories.filter((category) => serviceCategoryIds.includes(category.id));
+
+  return { staff, services, categories: practitionerCategories };
+});
+
 export async function generateMetadata({ params }: StaffPageProps) {
   const { slug } = await params;
-  
-  try {
-    const staff = await PublicStaffService.getStaffBySlug(slug);
-    
-    if (!staff) {
-      return generateSEOMetadata();
-    }
+  const pageData = await getStaffPageData(slug);
 
-    const title = `${staff.name} - ${staff.title} | Gardenias Healthcare`;
-    const description = staff.shortBio || staff.shortDescription || `${staff.title} at Gardenias Healthcare in Milton, Ontario.`;
-    const keywords = [
-      staff.name,
-      staff.title,
-      'Gardenias Healthcare',
-      'Milton',
-      'Ontario',
-      ...(staff.areasOfSpecialization || []),
-    ];
-    const url = `${SITE_CONFIG.baseUrl}/staff/${slug}`;
-    const image = staff.picture || staff.heroImage || SITE_CONFIG.defaultImage || `${SITE_CONFIG.baseUrl}/images/logoo.png`;
-
-    return generateSEOMetadata({
-      title,
-      description,
-      keywords,
-      url,
-      image,
-      type: 'website',
-      author: staff.name,
-    });
-  } catch {
+  if (!pageData) {
     return generateSEOMetadata();
   }
+
+  const { staff } = pageData;
+  const title = `${staff.name} - ${staff.title} | Gardenias Healthcare`;
+  const description =
+    staff.shortBio ||
+    staff.shortDescription ||
+    `${staff.title} at Gardenias Healthcare in Milton, Ontario.`;
+  const keywords = [
+    staff.name,
+    staff.title,
+    'Gardenias Healthcare',
+    'Milton',
+    'Ontario',
+    ...(staff.areasOfSpecialization || []),
+  ];
+  const url = `${SITE_CONFIG.baseUrl}/staff/${slug}`;
+  const image =
+    staff.picture ||
+    staff.heroImage ||
+    SITE_CONFIG.defaultImage ||
+    `${SITE_CONFIG.baseUrl}/images/logoo.png`;
+
+  return generateSEOMetadata({
+    title,
+    description,
+    keywords,
+    url,
+    image,
+    type: 'website',
+    author: staff.name,
+  });
 }
 
 export default async function StaffPage({ params }: StaffPageProps) {
   const { slug } = await params;
-  
-  // Fetch staff data
-  const staff = await PublicStaffService.getStaffBySlug(slug);
+  const pageData = await getStaffPageData(slug);
 
-  if (!staff) {
+  if (!pageData) {
     notFound();
   }
 
-  // Fetch services for this staff member
-  const services = await PublicCategoryService.getServicesByStaffId(staff.id);
-  
-  // Fetch all categories
-  const allCategories = await PublicCategoryService.getPublicCategories();
-  
-  // Get unique category IDs from services
-  const serviceCategoryIds = [...new Set(services.map(s => s.categoryId))];
-  
-  // Filter categories to only those that have services from this staff member
-  const categories = allCategories.filter(cat => serviceCategoryIds.includes(cat.id));
-
+  const { staff, services, categories } = pageData;
   const staffUrl = `${SITE_CONFIG.baseUrl}/staff/${slug}`;
-  
-  // Generate structured data
   const personSchema = generatePersonSchema({
     name: staff.name,
     jobTitle: staff.title,
@@ -93,10 +108,15 @@ export default async function StaffPage({ params }: StaffPageProps) {
     { name: 'Staff', url: `${SITE_CONFIG.baseUrl}/staff` },
     { name: staff.name, url: staffUrl },
   ]);
+  const organizationSchema = await getOrganizationSchema();
 
   return (
     <>
-      {/* Structured Data */}
+      <Script
+        id="organization-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+      />
       <Script
         id="person-schema"
         type="application/ld+json"
@@ -107,119 +127,115 @@ export default async function StaffPage({ params }: StaffPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      
+
       <Box>
-        {/* Hero Section */}
-      <StaffHeroSection
-        name={staff.name}
-        title={staff.title}
-        credentials={staff.credentials}
-        picture={staff.picture}
-        heroImage={staff.heroImage}
-        shortBio={staff.shortBio}
-        yearsOfExperience={staff.yearsOfExperience}
-        spokenLanguages={staff.spokenLanguages}
-        email={staff.email}
-        phone={staff.phone}
-        bookingLink={staff.bookingLink}
-      />
-      
-      {/* Full Biography Section - Will be added in next step */}
-      {staff.fullBiography && (
-        <Box sx={{ py: { xs: 6, md: 10 }, bgcolor: '#f8faf9' }}>
-          <Container maxWidth="lg">
-            <Typography
-              component="h2"
-              sx={{
-                fontFamily: '"Playfair Display", serif',
-                fontWeight: 700,
-                fontSize: { xs: '2rem', md: '2.5rem' },
-                color: '#008d80',
-                mb: 4,
-              }}
-            >
-              About {staff.name.split(' ')[0]}
-            </Typography>
-            <Typography
-              sx={{
-                fontFamily: '"Source Sans Pro", sans-serif',
-                fontSize: '1.1rem',
-                color: '#666',
-                lineHeight: 1.8,
-                whiteSpace: 'pre-wrap',
-              }}
-            >
-              {staff.fullBiography}
-            </Typography>
-          </Container>
-        </Box>
-      )}
+        <StaffHeroSection
+          name={staff.name}
+          title={staff.title}
+          credentials={staff.credentials}
+          picture={staff.picture}
+          heroImage={staff.heroImage}
+          shortBio={staff.shortBio}
+          yearsOfExperience={staff.yearsOfExperience}
+          spokenLanguages={staff.spokenLanguages}
+          email={staff.email}
+          phone={staff.phone}
+          bookingLink={staff.bookingLink}
+        />
 
-      {/* Areas of Specialization */}
-      {staff.areasOfSpecialization && staff.areasOfSpecialization.length > 0 && (
-        <Box sx={{ py: { xs: 6, md: 10 }, bgcolor: 'white' }}>
-          <Container maxWidth="lg">
-            <Typography
-              component="h2"
-              sx={{
-                fontFamily: '"Playfair Display", serif',
-                fontWeight: 700,
-                fontSize: { xs: '2rem', md: '2.5rem' },
-                color: '#008d80',
-                mb: 4,
-                textAlign: 'center',
-              }}
-            >
-              Areas of Specialization
-            </Typography>
-            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, justifyContent: 'center' }}>
-              {staff.areasOfSpecialization.map((area, index) => (
-                <Chip
-                  key={index}
-                  label={area}
-                  sx={{
-                    bgcolor: '#008d8010',
-                    color: '#008d80',
-                    fontWeight: 600,
-                    fontSize: '1rem',
-                    fontFamily: '"Source Sans Pro", sans-serif',
-                    border: '2px solid #008d8030',
-                    px: 2,
-                    py: 3,
-                    borderRadius: '12px',
-                    '&:hover': {
-                      bgcolor: '#008d8020',
-                      borderColor: '#008d80',
-                    },
-                  }}
-                />
-              ))}
-            </Box>
-          </Container>
-        </Box>
-      )}
+        {staff.fullBiography && (
+          <Box sx={{ py: { xs: 6, md: 10 }, bgcolor: '#f8faf9' }}>
+            <Container maxWidth="lg">
+              <Typography
+                component="h2"
+                sx={{
+                  fontFamily: '"Playfair Display", serif',
+                  fontWeight: 700,
+                  fontSize: { xs: '2rem', md: '2.5rem' },
+                  color: '#008d80',
+                  mb: 4,
+                }}
+              >
+                About {staff.name.split(' ')[0]}
+              </Typography>
+              <Typography
+                sx={{
+                  fontFamily: '"Source Sans Pro", sans-serif',
+                  fontSize: '1.1rem',
+                  color: '#666',
+                  lineHeight: 1.8,
+                  whiteSpace: 'pre-wrap',
+                }}
+              >
+                {staff.fullBiography}
+              </Typography>
+            </Container>
+          </Box>
+        )}
 
-      {/* Education & Credentials - Will be enhanced in next step */}
-      {staff.education && staff.education.length > 0 && (
-        <Box sx={{ py: { xs: 6, md: 10 }, bgcolor: '#f8faf9' }}>
-          <Container maxWidth="lg">
-            <Typography
-              component="h2"
-              sx={{
-                fontFamily: '"Playfair Display", serif',
-                fontWeight: 700,
-                fontSize: { xs: '2rem', md: '2.5rem' },
-                color: '#008d80',
-                mb: 4,
-                textAlign: 'center',
-              }}
-            >
-              Education & Credentials
-            </Typography>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: 3 }}>
-              {staff.education.map((edu, index) => (
-                <Box key={index}>
+        {staff.areasOfSpecialization && staff.areasOfSpecialization.length > 0 && (
+          <Box sx={{ py: { xs: 6, md: 10 }, bgcolor: 'white' }}>
+            <Container maxWidth="lg">
+              <Typography
+                component="h2"
+                sx={{
+                  fontFamily: '"Playfair Display", serif',
+                  fontWeight: 700,
+                  fontSize: { xs: '2rem', md: '2.5rem' },
+                  color: '#008d80',
+                  mb: 4,
+                  textAlign: 'center',
+                }}
+              >
+                Areas of Specialization
+              </Typography>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, justifyContent: 'center' }}>
+                {staff.areasOfSpecialization.map((area, index) => (
+                  <Chip
+                    key={index}
+                    label={area}
+                    sx={{
+                      bgcolor: '#008d8010',
+                      color: '#008d80',
+                      fontWeight: 600,
+                      fontSize: '1rem',
+                      fontFamily: '"Source Sans Pro", sans-serif',
+                      border: '2px solid #008d8030',
+                      px: 2,
+                      py: 3,
+                      borderRadius: '12px',
+                      '&:hover': {
+                        bgcolor: '#008d8020',
+                        borderColor: '#008d80',
+                      },
+                    }}
+                  />
+                ))}
+              </Box>
+            </Container>
+          </Box>
+        )}
+
+        {staff.education && staff.education.length > 0 && (
+          <Box sx={{ py: { xs: 6, md: 10 }, bgcolor: '#f8faf9' }}>
+            <Container maxWidth="lg">
+              <Typography
+                component="h2"
+                sx={{
+                  fontFamily: '"Playfair Display", serif',
+                  fontWeight: 700,
+                  fontSize: { xs: '2rem', md: '2.5rem' },
+                  color: '#008d80',
+                  mb: 4,
+                  textAlign: 'center',
+                }}
+              >
+                Education & Credentials
+              </Typography>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, 1fr)' }, gap: 3 }}>
+                {staff.education.map((education, index) => (
                   <Card
+                    key={index}
                     sx={{
                       p: 3,
                       height: '100%',
@@ -242,7 +258,7 @@ export default async function StaffPage({ params }: StaffPageProps) {
                           mb: 1,
                         }}
                       >
-                        {edu.program}
+                        {education.program}
                       </Typography>
                       <Typography
                         sx={{
@@ -252,76 +268,71 @@ export default async function StaffPage({ params }: StaffPageProps) {
                           mb: 0.5,
                         }}
                       >
-                        {edu.institution}
+                        {education.institution}
                       </Typography>
                       <Typography
                         sx={{
                           fontFamily: '"Source Sans Pro", sans-serif',
                           fontSize: '0.9rem',
-                          color: '#999',
+                          color: '#767676',
                         }}
                       >
-                        {edu.year}
+                        {education.year}
                       </Typography>
                     </CardContent>
                   </Card>
-                </Box>
-              ))}
-            </Box>
-          </Container>
-        </Box>
-      )}
+                ))}
+              </Box>
+            </Container>
+          </Box>
+        )}
 
-      {/* Professional Associations - Placeholder for next step */}
-      {staff.associations && (
-        <Box sx={{ py: { xs: 6, md: 10 }, bgcolor: 'white' }}>
-          <Container maxWidth="lg">
-            <Typography
-              component="h2"
-              sx={{
-                fontFamily: '"Playfair Display", serif',
-                fontWeight: 700,
-                fontSize: { xs: '2rem', md: '2.5rem' },
-                color: '#008d80',
-                mb: 4,
-                textAlign: 'center',
-              }}
-            >
-              Professional Associations
-            </Typography>
-            <Typography
-              sx={{
-                fontFamily: '"Source Sans Pro", sans-serif',
-                fontSize: '1.1rem',
-                color: '#666',
-                lineHeight: 1.8,
-                textAlign: 'center',
-                whiteSpace: 'pre-wrap',
-              }}
-            >
-              {staff.associations}
-            </Typography>
-          </Container>
-        </Box>
-      )}
+        {staff.associations && (
+          <Box sx={{ py: { xs: 6, md: 10 }, bgcolor: 'white' }}>
+            <Container maxWidth="lg">
+              <Typography
+                component="h2"
+                sx={{
+                  fontFamily: '"Playfair Display", serif',
+                  fontWeight: 700,
+                  fontSize: { xs: '2rem', md: '2.5rem' },
+                  color: '#008d80',
+                  mb: 4,
+                  textAlign: 'center',
+                }}
+              >
+                Professional Associations
+              </Typography>
+              <Typography
+                sx={{
+                  fontFamily: '"Source Sans Pro", sans-serif',
+                  fontSize: '1.1rem',
+                  color: '#666',
+                  lineHeight: 1.8,
+                  textAlign: 'center',
+                  whiteSpace: 'pre-wrap',
+                }}
+              >
+                {staff.associations}
+              </Typography>
+            </Container>
+          </Box>
+        )}
 
-      {/* Services Section */}
-      <StaffServicesSection 
-        staffName={staff.name}
-        categories={categories}
-        services={services}
-      />
-    </Box>
+        <StaffServicesSection
+          staffName={staff.name}
+          categories={categories}
+          services={services}
+        />
+      </Box>
     </>
   );
 }
 
-// Generate static params for all staff members (optional, for static generation)
 export async function generateStaticParams() {
-  const staff = await PublicStaffService.getPublicStaff();
-  
+  const staff = await getPublicStaffSummaries();
+
   return staff.map((member) => ({
-    slug: member.slug, // Always use slug (generated from name if not provided)
+    slug: member.slug || member.id,
   }));
 }
-

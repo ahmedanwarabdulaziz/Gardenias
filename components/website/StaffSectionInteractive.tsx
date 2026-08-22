@@ -4,11 +4,12 @@ import { useState } from 'react';
 import { Box, Container, Typography, Chip, Paper } from '@mui/material';
 import { Star, Globe, X, ArrowRight } from 'phosphor-react';
 import { PublicStaffMember } from '@/lib/publicStaffService';
-import { ServerStaffMember } from '@/lib/serverDataService';
+import { PublicStaffData } from '@/lib/publicSiteData';
 import Link from 'next/link';
+import Image from 'next/image';
 
 interface StaffSectionInteractiveProps {
-  initialStaff: ServerStaffMember[];
+  initialStaff: PublicStaffData[];
 }
 
 export default function StaffSectionInteractive({ initialStaff }: StaffSectionInteractiveProps) {
@@ -109,15 +110,11 @@ export default function StaffSectionInteractive({ initialStaff }: StaffSectionIn
               }}
             >
               {/* Staff Member Card */}
-              <Box 
-                sx={{ 
+              <Box
+                sx={{
                   position: 'relative',
                   height: { xs: 200, sm: 220, md: 260 },
-                  backgroundImage: member.picture 
-                    ? `url(${member.picture})`
-                    : 'linear-gradient(135deg, #008d80 0%, #007067 100%)',
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
+                  background: member.picture ? undefined : 'linear-gradient(135deg, #008d80 0%, #007067 100%)',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'flex-end',
@@ -134,6 +131,16 @@ export default function StaffSectionInteractive({ initialStaff }: StaffSectionIn
                   },
                 }}
               >
+                {member.picture && (
+                  <Box
+                    component={Image}
+                    src={member.picture}
+                    alt={member.name}
+                    fill
+                    sizes="(max-width: 600px) 50vw, (max-width: 900px) 33vw, 20vw"
+                    sx={{ objectFit: 'cover', objectPosition: 'center', zIndex: 0 }}
+                  />
+                )}
                 {/* Content Overlay */}
                 <Box sx={{ position: 'relative', zIndex: 2, p: { xs: 2, sm: 2.5 }, textAlign: 'center' }}>
                   <Typography
@@ -242,18 +249,26 @@ export default function StaffSectionInteractive({ initialStaff }: StaffSectionIn
               {/* Left Side - Large Image */}
               <Box
                 sx={{
+                  position: 'relative',
                   width: { xs: '100%', md: '40%' },
                   minHeight: { xs: 300, md: 400 },
-                  background: selectedStaff.picture
-                    ? `url(${selectedStaff.picture})`
-                    : 'linear-gradient(135deg, #008d80 0%, #007067 100%)',
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
+                  background: selectedStaff.picture ? undefined : 'linear-gradient(135deg, #008d80 0%, #007067 100%)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
+                  overflow: 'hidden',
                 }}
               >
+                {selectedStaff.picture && (
+                  <Box
+                    component={Image}
+                    src={selectedStaff.picture}
+                    alt={selectedStaff.name}
+                    fill
+                    sizes="(max-width: 900px) 100vw, 40vw"
+                    sx={{ objectFit: 'cover', objectPosition: 'center' }}
+                  />
+                )}
                 {!selectedStaff.picture && (
                   <Typography
                     sx={{
@@ -373,7 +388,7 @@ export default function StaffSectionInteractive({ initialStaff }: StaffSectionIn
                         fontFamily: '"Source Sans Pro", sans-serif',
                         fontSize: '0.85rem',
                         fontWeight: 700,
-                        color: '#999',
+                        color: '#767676',
                         textTransform: 'uppercase',
                         letterSpacing: '1px',
                         mb: 1.5,

@@ -1,16 +1,5 @@
-import {
-  collection,
-  doc,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  getDocs,
-  query,
-  orderBy,
-  serverTimestamp,
-} from 'firebase/firestore';
-import { db } from './firebase';
-import AuthService from './auth';
+import { createClient } from './supabase/client';
+import { uploadImageDataUrl } from './uploadImage';
 
 export interface Category {
   id: string;
@@ -19,9 +8,9 @@ export interface Category {
   fullDescription: string;
   isActive: boolean;
   // Visuals & Design
-  icon?: string; // Base64 data URL
-  cardBanner?: string; // Base64 data URL for card display
-  coverImage?: string; // Base64 data URL for page banner
+  icon?: string; // URL
+  cardBanner?: string; // URL
+  coverImage?: string; // URL
   accentColor: string; // Default: #008d80
   displayOrder: number;
   // Meta & Additional Info
@@ -33,16 +22,55 @@ export interface Category {
   updatedAt: Date;
 }
 
-export class CategoryService {
-  private static readonly COLLECTION_NAME = 'categories';
+interface CategoryRow {
+  id: string;
+  name: string;
+  short_description: string | null;
+  full_description: string | null;
+  is_active: boolean;
+  icon_url: string | null;
+  card_banner_url: string | null;
+  cover_image_url: string | null;
+  accent_color: string | null;
+  display_order: number;
+  seo_title: string | null;
+  seo_description: string | null;
+  slug: string;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
 
-  // Ensure authentication
+function rowToCategory(row: CategoryRow): Category {
+  return {
+    id: row.id,
+    name: row.name,
+    shortDescription: row.short_description || '',
+    fullDescription: row.full_description || '',
+    isActive: row.is_active,
+    icon: row.icon_url || undefined,
+    cardBanner: row.card_banner_url || undefined,
+    coverImage: row.cover_image_url || undefined,
+    accentColor: row.accent_color || '#008d80',
+    displayOrder: row.display_order,
+    seoTitle: row.seo_title || undefined,
+    seoDescription: row.seo_description || undefined,
+    slug: row.slug,
+    notes: row.notes || undefined,
+    createdAt: new Date(row.created_at),
+    updatedAt: new Date(row.updated_at),
+  };
+}
+
+export class CategoryService {
+  private static readonly TABLE_NAME = 'categories';
+
   private static async ensureAuth(): Promise<void> {
-    const isAuthenticated = AuthService.hasAdminAccess();
-    if (!isAuthenticated) {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
       throw new Error('Admin authentication required');
     }
-    console.log('Admin authentication verified for categories');
   }
 
   // Compress image to reduce size
@@ -53,238 +81,145 @@ export class CategoryService {
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
 
-        // Calculate new dimensions
         const ratio = Math.min(maxWidth / img.width, maxWidth / img.height);
         canvas.width = img.width * ratio;
         canvas.height = img.height * ratio;
 
-        // Draw and compress
         ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
-        resolve(compressedDataUrl);
+        resolve(canvas.toDataURL('image/jpeg', quality));
       };
       img.onerror = () => reject(new Error('Failed to load image'));
       img.src = dataUrl;
     });
   }
 
-  // Generate slug from name
   private static generateSlug(name: string): string {
     return name
       .toLowerCase()
-      .replace(/[^a-z0-9\s-]/g, '') // Remove special characters
-      .replace(/\s+/g, '-') // Replace spaces with hyphens
-      .replace(/-+/g, '-') // Replace multiple hyphens with single
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
       .trim();
   }
 
-  // Get all categories
+  // Compresses (if needed) and uploads icon/coverImage/cardBanner, returning
+  // the fields to persist. Leaves a field untouched if it's already a URL
+  // (i.e. unchanged since last save).
+  private static async processImages(data: Partial<Category>): Promise<{ id: string } & Partial<Category>> {
+    const id = data.id || crypto.randomUUID();
+    const processed: Partial<Category> = { ...data };
+
+    if (data.icon?.startsWith('data:')) {
+      const compressed = await this.compressImage(data.icon, 600, 0.8);
+      processed.icon = await uploadImageDataUrl(compressed, 'categories', id, 'icon');
+    }
+    if (data.coverImage?.startsWith('data:')) {
+      const compressed = await this.compressImage(data.coverImage, 1200, 0.8);
+      processed.coverImage = await uploadImageDataUrl(compressed, 'categories', id, 'cover-image');
+    }
+    if (data.cardBanner?.startsWith('data:')) {
+      const compressed = await this.compressImage(data.cardBanner, 1200, 0.8);
+      processed.cardBanner = await uploadImageDataUrl(compressed, 'categories', id, 'card-banner');
+    }
+
+    return { ...processed, id };
+  }
+
   static async getCategories(): Promise<Category[]> {
-    try {
-      await this.ensureAuth();
+    await this.ensureAuth();
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from(this.TABLE_NAME)
+      .select('*')
+      .order('display_order', { ascending: true });
 
-      const categoriesRef = collection(db, this.COLLECTION_NAME);
-      const q = query(categoriesRef, orderBy('displayOrder', 'asc'));
-      const querySnapshot = await getDocs(q);
-
-      const categories = querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data(),
-        createdAt: doc.data().createdAt?.toDate() || new Date(),
-        updatedAt: doc.data().updatedAt?.toDate() || new Date(),
-      })) as Category[];
-
-      console.log('Categories loaded from Firebase:', categories.length, 'categories');
-      return categories;
-    } catch (error) {
-      console.error('Firebase error, using localStorage:', error);
-      return this.getMockCategories();
-    }
+    if (error) throw error;
+    return (data as CategoryRow[]).map(rowToCategory);
   }
 
-  // Mock data for development
-  private static getMockCategories(): Category[] {
-    return [
-      {
-        id: '1',
-        name: 'Massage Therapy',
-        shortDescription: 'Professional therapeutic massage services for relaxation and healing.',
-        fullDescription: 'Our massage therapy services provide comprehensive therapeutic treatments designed to promote healing, reduce stress, and improve overall well-being. Our licensed therapists use various techniques including Swedish, deep tissue, and hot stone massage to address your specific needs.',
-        isActive: true,
-        accentColor: '#008d80',
-        displayOrder: 0,
-        slug: 'massage-therapy',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
-      {
-        id: '2',
-        name: 'Physical Therapy',
-        shortDescription: 'Rehabilitation and recovery services for injury treatment and prevention.',
-        fullDescription: 'Our physical therapy program focuses on helping patients recover from injuries, manage chronic conditions, and improve mobility. Our certified therapists develop personalized treatment plans using evidence-based techniques and state-of-the-art equipment.',
-        isActive: true,
-        accentColor: '#008d80',
-        displayOrder: 1,
-        slug: 'physical-therapy',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
-    ];
-  }
-
-  // Add new category
   static async addCategory(categoryData: Omit<Category, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
-    console.log('CategoryService.addCategory called with:', categoryData);
-    try {
-      await this.ensureAuth();
-      console.log('Authentication successful');
+    await this.ensureAuth();
 
-      // Handle image compression
-      const processedCategoryData = { ...categoryData };
-      if (categoryData.icon && categoryData.icon.startsWith('data:')) {
-        try {
-          const compressedIcon = await this.compressImage(categoryData.icon, 600, 0.8);
-          processedCategoryData.icon = compressedIcon;
-          console.log('Icon processed and stored');
-        } catch (imageError) {
-          console.error('Icon processing failed:', imageError);
-          processedCategoryData.icon = '';
-        }
-      }
+    const { id, ...processed } = await this.processImages(categoryData);
+    const slug = processed.slug || this.generateSlug(categoryData.name);
 
-      if (categoryData.coverImage && categoryData.coverImage.startsWith('data:')) {
-        try {
-          const compressedCover = await this.compressImage(categoryData.coverImage, 1200, 0.8);
-          processedCategoryData.coverImage = compressedCover;
-          console.log('Cover image processed and stored');
-        } catch (imageError) {
-          console.error('Cover image processing failed:', imageError);
-          processedCategoryData.coverImage = '';
-        }
-      }
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from(this.TABLE_NAME)
+      .insert({
+        id,
+        name: processed.name,
+        short_description: processed.shortDescription,
+        full_description: processed.fullDescription,
+        is_active: processed.isActive,
+        icon_url: processed.icon,
+        card_banner_url: processed.cardBanner,
+        cover_image_url: processed.coverImage,
+        accent_color: processed.accentColor,
+        display_order: processed.displayOrder,
+        seo_title: processed.seoTitle,
+        seo_description: processed.seoDescription,
+        slug,
+        notes: processed.notes,
+      })
+      .select('id')
+      .single();
 
-      // Generate slug if not provided
-      if (!processedCategoryData.slug) {
-        processedCategoryData.slug = this.generateSlug(processedCategoryData.name);
-      }
-
-      const categoriesRef = collection(db, this.COLLECTION_NAME);
-      console.log('Adding to Firebase collection:', this.COLLECTION_NAME);
-      console.log('Data to add:', processedCategoryData);
-      
-      const docRef = await addDoc(categoriesRef, {
-        ...processedCategoryData,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-
-      console.log('Category added to Firebase with ID:', docRef.id);
-      return docRef.id;
-    } catch (error) {
-      console.error('Firebase error, using localStorage:', error);
-      const mockId = Date.now().toString();
-      console.log('Category added to localStorage with ID:', mockId);
-      return mockId;
-    }
+    if (error) throw error;
+    return data.id;
   }
 
-  // Update category
   static async updateCategory(id: string, categoryData: Partial<Category>): Promise<void> {
-    try {
-      await this.ensureAuth();
+    await this.ensureAuth();
 
-      // Handle image compression
-      const processedCategoryData = { ...categoryData };
-      if (categoryData.icon && categoryData.icon.startsWith('data:')) {
-        try {
-          const compressedIcon = await this.compressImage(categoryData.icon, 600, 0.8);
-          processedCategoryData.icon = compressedIcon;
-          console.log('Icon processed and stored');
-        } catch (imageError) {
-          console.error('Icon processing failed, keeping existing:', imageError);
-          delete processedCategoryData.icon;
-        }
-      }
-
-      if (categoryData.coverImage && categoryData.coverImage.startsWith('data:')) {
-        try {
-          const compressedCover = await this.compressImage(categoryData.coverImage, 1200, 0.8);
-          processedCategoryData.coverImage = compressedCover;
-          console.log('Cover image processed and stored');
-        } catch (imageError) {
-          console.error('Cover image processing failed, keeping existing:', imageError);
-          delete processedCategoryData.coverImage;
-        }
-      }
-
-      // Generate slug if name changed
-      if (categoryData.name && !categoryData.slug) {
-        processedCategoryData.slug = this.generateSlug(categoryData.name);
-      }
-
-      const categoryRef = doc(db, this.COLLECTION_NAME, id);
-      await updateDoc(categoryRef, {
-        ...processedCategoryData,
-        updatedAt: serverTimestamp(),
-      });
-
-      console.log('Category updated in Firebase:', id);
-    } catch (error) {
-      console.error('Firebase error, using localStorage:', error);
-      console.log('Update will be handled locally');
+    const processed = await this.processImages({ ...categoryData, id });
+    if (categoryData.name && !categoryData.slug) {
+      processed.slug = this.generateSlug(categoryData.name);
     }
+
+    const update: Record<string, unknown> = {};
+    if (processed.name !== undefined) update.name = processed.name;
+    if (processed.shortDescription !== undefined) update.short_description = processed.shortDescription;
+    if (processed.fullDescription !== undefined) update.full_description = processed.fullDescription;
+    if (processed.isActive !== undefined) update.is_active = processed.isActive;
+    if (processed.icon !== undefined) update.icon_url = processed.icon;
+    if (processed.cardBanner !== undefined) update.card_banner_url = processed.cardBanner;
+    if (processed.coverImage !== undefined) update.cover_image_url = processed.coverImage;
+    if (processed.accentColor !== undefined) update.accent_color = processed.accentColor;
+    if (processed.displayOrder !== undefined) update.display_order = processed.displayOrder;
+    if (processed.seoTitle !== undefined) update.seo_title = processed.seoTitle;
+    if (processed.seoDescription !== undefined) update.seo_description = processed.seoDescription;
+    if (processed.slug !== undefined) update.slug = processed.slug;
+    if (processed.notes !== undefined) update.notes = processed.notes;
+
+    const supabase = createClient();
+    const { error } = await supabase.from(this.TABLE_NAME).update(update).eq('id', id);
+    if (error) throw error;
   }
 
-  // Delete category
   static async deleteCategory(id: string): Promise<void> {
-    try {
-      await this.ensureAuth();
-
-      const categoryRef = doc(db, this.COLLECTION_NAME, id);
-      await deleteDoc(categoryRef);
-
-      console.log('Category deleted from Firebase:', id);
-    } catch (error) {
-      console.error('Firebase error, using localStorage:', error);
-      console.log('Delete will be handled locally');
-    }
+    await this.ensureAuth();
+    const supabase = createClient();
+    const { error } = await supabase.from(this.TABLE_NAME).delete().eq('id', id);
+    if (error) throw error;
   }
 
-  // Update category order
   static async updateCategoryOrder(categoryUpdates: { id: string; displayOrder: number }[]): Promise<void> {
-    try {
-      await this.ensureAuth();
-
-      const updatePromises = categoryUpdates.map(({ id, displayOrder }) => {
-        const categoryRef = doc(db, this.COLLECTION_NAME, id);
-        return updateDoc(categoryRef, {
-          displayOrder,
-          updatedAt: serverTimestamp(),
-        });
-      });
-
-      await Promise.all(updatePromises);
-      console.log('Category order updated in Firebase');
-    } catch (error) {
-      console.error('Firebase error, using localStorage:', error);
-      console.log('Order update will be handled locally');
-    }
+    await this.ensureAuth();
+    const supabase = createClient();
+    const results = await Promise.all(
+      categoryUpdates.map(({ id, displayOrder }) =>
+        supabase.from(this.TABLE_NAME).update({ display_order: displayOrder }).eq('id', id)
+      )
+    );
+    const failed = results.find((r) => r.error);
+    if (failed?.error) throw failed.error;
   }
 
-  // Toggle category active status
   static async toggleCategoryStatus(id: string, isActive: boolean): Promise<void> {
-    try {
-      await this.ensureAuth();
-
-      const categoryRef = doc(db, this.COLLECTION_NAME, id);
-      await updateDoc(categoryRef, {
-        isActive,
-        updatedAt: serverTimestamp(),
-      });
-      console.log('Category status toggled in Firebase:', id, 'to', isActive);
-    } catch (error) {
-      console.error('Firebase error, using localStorage:', error);
-      console.log('Status toggle will be handled locally');
-    }
+    await this.ensureAuth();
+    const supabase = createClient();
+    const { error } = await supabase.from(this.TABLE_NAME).update({ is_active: isActive }).eq('id', id);
+    if (error) throw error;
   }
 }

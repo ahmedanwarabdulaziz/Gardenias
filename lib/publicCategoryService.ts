@@ -1,11 +1,4 @@
-import {
-  collection,
-  getDocs,
-  query,
-  where,
-  orderBy,
-} from 'firebase/firestore';
-import { db } from './firebase';
+import { createClient } from './supabase/client';
 
 export interface PublicCategory {
   id: string;
@@ -46,211 +39,116 @@ export interface PublicService {
   keywords?: string[];
 }
 
+function mapCategoryRow(row: Record<string, unknown>): PublicCategory {
+  return {
+    id: row.id as string,
+    name: row.name as string,
+    shortDescription: (row.short_description as string) || '',
+    icon: (row.icon_url as string) || undefined,
+    accentColor: (row.accent_color as string) || '#008d80',
+    displayOrder: (row.display_order as number) || 0,
+    slug: row.slug as string,
+  };
+}
+
+function mapServiceRow(row: Record<string, unknown>): PublicService {
+  const practitioners = ((row.service_staff as { staff_id: string }[] | undefined) || []).map((s) => s.staff_id);
+  return {
+    id: row.id as string,
+    name: row.name as string,
+    shortDescription: (row.short_description as string) || '',
+    fullDescription: (row.full_description as string) || '',
+    categoryId: (row.category_id as string) || '',
+    sessionDurations: (row.session_durations as PublicService['sessionDurations']) || [],
+    isActive: row.is_active as boolean,
+    displayOrder: (row.display_order as number) ?? 0,
+    heroImage: (row.hero_image_url as string) || undefined,
+    galleryImages: (row.gallery_image_urls as string[]) || [],
+    bookingLink: (row.booking_link as string) || undefined,
+    slug: row.slug as string,
+    whoItsFor: (row.who_its_for as string[]) || [],
+    commonConditions: (row.common_conditions as string[]) || [],
+    expectedBenefits: (row.expected_benefits as string[]) || [],
+    contraindications: (row.contraindications as string[]) || [],
+    whenToSeeDoctor: (row.when_to_see_doctor as string) || undefined,
+    firstVisitOverview: (row.first_visit_overview as string) || undefined,
+    whatToWear: (row.what_to_wear as string[]) || [],
+    aftercareAdvice: (row.aftercare_advice as string[]) || [],
+    preBookingNote: (row.pre_booking_note as string) || undefined,
+    postBookingInstructions: (row.post_booking_instructions as string) || undefined,
+    practitioners,
+    seoTitle: (row.seo_title as string) || undefined,
+    seoDescription: (row.seo_description as string) || undefined,
+    keywords: (row.keywords as string[]) || undefined,
+  };
+}
+
 // Public service - no authentication required for website display
 export class PublicCategoryService {
-  // Get all active categories for public display
   static async getPublicCategories(): Promise<PublicCategory[]> {
-    try {
-      const categoriesRef = collection(db, 'categories');
-      const querySnapshot = await getDocs(categoriesRef);
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from('categories')
+      .select('*')
+      .eq('is_active', true)
+      .order('display_order', { ascending: true });
 
-      const categories = querySnapshot.docs
-        .map(doc => ({
-          id: doc.id,
-          name: doc.data().name,
-          shortDescription: doc.data().shortDescription,
-          icon: doc.data().icon,
-          accentColor: doc.data().accentColor || '#008d80',
-          displayOrder: doc.data().displayOrder || 0,
-          isActive: doc.data().isActive,
-          slug: doc.data().slug,
-        }))
-        .filter(cat => cat.isActive) // Filter active in memory
-        .sort((a, b) => a.displayOrder - b.displayOrder); // Sort in memory
-
-      return categories as PublicCategory[];
-    } catch (error) {
+    if (error) {
       console.error('Error fetching public categories:', error);
       return [];
     }
+    return (data || []).map(mapCategoryRow);
   }
 
-  // Get all active services for public display
   static async getPublicServices(): Promise<PublicService[]> {
-    try {
-      const servicesRef = collection(db, 'services');
-      const q = query(servicesRef, orderBy('displayOrder', 'asc'));
-      const querySnapshot = await getDocs(q);
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from('services')
+      .select('*, service_staff(staff_id)')
+      .eq('is_active', true)
+      .order('display_order', { ascending: true });
 
-      const services = querySnapshot.docs
-        .map(doc => ({
-          id: doc.id,
-          name: doc.data().name,
-          shortDescription: doc.data().shortDescription,
-          fullDescription: doc.data().fullDescription,
-          categoryId: doc.data().categoryId,
-          sessionDurations: doc.data().sessionDurations || [],
-          isActive: doc.data().isActive,
-          displayOrder: doc.data().displayOrder ?? 0,
-          heroImage: doc.data().heroImage,
-          galleryImages: doc.data().galleryImages || [],
-          bookingLink: doc.data().bookingLink,
-          slug: doc.data().slug,
-          whoItsFor: doc.data().whoItsFor || [],
-          commonConditions: doc.data().commonConditions || [],
-          expectedBenefits: doc.data().expectedBenefits || [],
-          contraindications: doc.data().contraindications || [],
-          whenToSeeDoctor: doc.data().whenToSeeDoctor,
-          firstVisitOverview: doc.data().firstVisitOverview,
-          whatToWear: doc.data().whatToWear || [],
-          aftercareAdvice: doc.data().aftercareAdvice || [],
-          preBookingNote: doc.data().preBookingNote,
-          postBookingInstructions: doc.data().postBookingInstructions,
-          seoTitle: doc.data().seoTitle,
-          seoDescription: doc.data().seoDescription,
-          keywords: doc.data().keywords,
-        }))
-        .filter(service => service.isActive); // Filter active in memory
-
-      return services as PublicService[];
-    } catch (error) {
+    if (error) {
       console.error('Error fetching public services:', error);
       return [];
     }
+    return (data || []).map(mapServiceRow);
   }
 
-  // Get services by category
   static async getServicesByCategory(categoryId: string): Promise<PublicService[]> {
-    try {
-      const servicesRef = collection(db, 'services');
-      const q = query(servicesRef, orderBy('displayOrder', 'asc'));
-      const querySnapshot = await getDocs(q);
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from('services')
+      .select('*, service_staff(staff_id)')
+      .eq('is_active', true)
+      .eq('category_id', categoryId)
+      .order('display_order', { ascending: true });
 
-      const services = querySnapshot.docs
-        .map(doc => ({
-          id: doc.id,
-          name: doc.data().name,
-          shortDescription: doc.data().shortDescription,
-          fullDescription: doc.data().fullDescription,
-          categoryId: doc.data().categoryId,
-          sessionDurations: doc.data().sessionDurations || [],
-          isActive: doc.data().isActive,
-          displayOrder: doc.data().displayOrder ?? 0,
-          heroImage: doc.data().heroImage,
-          galleryImages: doc.data().galleryImages || [],
-          bookingLink: doc.data().bookingLink,
-          slug: doc.data().slug,
-          whoItsFor: doc.data().whoItsFor || [],
-          commonConditions: doc.data().commonConditions || [],
-          expectedBenefits: doc.data().expectedBenefits || [],
-          contraindications: doc.data().contraindications || [],
-          whenToSeeDoctor: doc.data().whenToSeeDoctor,
-          firstVisitOverview: doc.data().firstVisitOverview,
-          whatToWear: doc.data().whatToWear || [],
-          aftercareAdvice: doc.data().aftercareAdvice || [],
-          preBookingNote: doc.data().preBookingNote,
-          postBookingInstructions: doc.data().postBookingInstructions,
-        }))
-        .filter(service => service.categoryId === categoryId && service.isActive); // Filter in memory
-
-      return services as PublicService[];
-    } catch (error) {
+    if (error) {
       console.error('Error fetching services by category:', error);
       return [];
     }
+    return (data || []).map(mapServiceRow);
   }
 
-  // Get a single service by slug
   static async getServiceBySlug(slug: string): Promise<PublicService | null> {
-    try {
-      const servicesRef = collection(db, 'services');
-      const q = query(servicesRef, where('slug', '==', slug));
-      const querySnapshot = await getDocs(q);
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from('services')
+      .select('*, service_staff(staff_id)')
+      .eq('slug', slug)
+      .eq('is_active', true)
+      .maybeSingle();
 
-      if (querySnapshot.empty) {
-        return null;
-      }
-
-      const doc = querySnapshot.docs[0];
-      const service = {
-        id: doc.id,
-        name: doc.data().name,
-        shortDescription: doc.data().shortDescription,
-        fullDescription: doc.data().fullDescription,
-        categoryId: doc.data().categoryId,
-        sessionDurations: doc.data().sessionDurations || [],
-        isActive: doc.data().isActive,
-        displayOrder: doc.data().displayOrder ?? 0,
-        heroImage: doc.data().heroImage,
-        galleryImages: doc.data().galleryImages || [],
-        bookingLink: doc.data().bookingLink,
-        slug: doc.data().slug,
-        whoItsFor: doc.data().whoItsFor || [],
-        commonConditions: doc.data().commonConditions || [],
-        expectedBenefits: doc.data().expectedBenefits || [],
-        contraindications: doc.data().contraindications || [],
-        whenToSeeDoctor: doc.data().whenToSeeDoctor,
-        firstVisitOverview: doc.data().firstVisitOverview,
-        whatToWear: doc.data().whatToWear || [],
-        aftercareAdvice: doc.data().aftercareAdvice || [],
-        preBookingNote: doc.data().preBookingNote,
-        postBookingInstructions: doc.data().postBookingInstructions,
-        practitioners: doc.data().practitioners || [],
-        seoTitle: doc.data().seoTitle,
-        seoDescription: doc.data().seoDescription,
-        keywords: doc.data().keywords,
-      } as PublicService;
-
-      return service.isActive ? service : null;
-    } catch (error) {
-      console.error('Error fetching service by slug:', error);
+    if (error || !data) {
+      if (error) console.error('Error fetching service by slug:', error);
       return null;
     }
+    return mapServiceRow(data);
   }
 
-  // Get services by staff member ID
   static async getServicesByStaffId(staffId: string): Promise<PublicService[]> {
-    try {
-      const servicesRef = collection(db, 'services');
-      const q = query(servicesRef, orderBy('displayOrder', 'asc'));
-      const querySnapshot = await getDocs(q);
-
-      const services = querySnapshot.docs
-        .map(doc => ({
-          id: doc.id,
-          name: doc.data().name,
-          shortDescription: doc.data().shortDescription,
-          fullDescription: doc.data().fullDescription,
-          categoryId: doc.data().categoryId,
-          sessionDurations: doc.data().sessionDurations || [],
-          isActive: doc.data().isActive,
-          displayOrder: doc.data().displayOrder ?? 0,
-          heroImage: doc.data().heroImage,
-          galleryImages: doc.data().galleryImages || [],
-          bookingLink: doc.data().bookingLink,
-          slug: doc.data().slug,
-          whoItsFor: doc.data().whoItsFor || [],
-          commonConditions: doc.data().commonConditions || [],
-          expectedBenefits: doc.data().expectedBenefits || [],
-          contraindications: doc.data().contraindications || [],
-          whenToSeeDoctor: doc.data().whenToSeeDoctor,
-          firstVisitOverview: doc.data().firstVisitOverview,
-          whatToWear: doc.data().whatToWear || [],
-          aftercareAdvice: doc.data().aftercareAdvice || [],
-          preBookingNote: doc.data().preBookingNote,
-          postBookingInstructions: doc.data().postBookingInstructions,
-          practitioners: doc.data().practitioners || [],
-        }))
-        .filter(service => {
-          // Filter by active status and check if staff ID is in practitioners array
-          return service.isActive && service.practitioners && service.practitioners.includes(staffId);
-        });
-
-      return services as PublicService[];
-    } catch (error) {
-      console.error('Error fetching services by staff ID:', error);
-      return [];
-    }
+    const services = await this.getPublicServices();
+    return services.filter((service) => service.practitioners?.includes(staffId));
   }
 }
-

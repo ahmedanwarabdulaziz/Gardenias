@@ -2,12 +2,12 @@
 
 import ServicesSection from '@/components/website/ServicesSection';
 import StaffSectionWrapper from '@/components/website/StaffSectionWrapper';
-import { ServerCategory, ServerService, ServerStaffMember } from '@/lib/serverDataService';
+import { PublicCategoryData, PublicServiceData, PublicStaffData } from '@/lib/publicSiteData';
 
 interface HomePageContentProps {
-  initialCategories: ServerCategory[];
-  initialServices: ServerService[];
-  initialStaff: ServerStaffMember[];
+  initialCategories: PublicCategoryData[];
+  initialServices: PublicServiceData[];
+  initialStaff: PublicStaffData[];
 }
 
 export default function HomePageContent({ 

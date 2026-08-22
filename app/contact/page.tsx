@@ -4,33 +4,39 @@ import ContactHeroSection from '@/components/contact/ContactHeroSection';
 import ContactForm from '@/components/contact/ContactForm';
 import ContactInfo from '@/components/contact/ContactInfo';
 import { generateMetadata as generateSEOMetadata } from '@/lib/seo/utils';
-import { generateBreadcrumbSchema } from '@/lib/seo/utils';
+import { generateBreadcrumbSchema, getOrganizationSchema } from '@/lib/seo/utils';
 import { SITE_CONFIG } from '@/lib/seo/config';
 
 export async function generateMetadata() {
   return generateSEOMetadata({
     title: 'Contact Us - Gardenias Healthcare Clinic Milton',
-    description: 'Contact Gardenias Healthcare in Milton, Ontario. Call us at +1(647) 328-65-63 or email Info@gardenias-healthcare.net. Located at 348 Bronte St South Unit #12, Milton, ON L9T 5B6.',
+    description: `Contact Gardenias Healthcare in Milton, Ontario. Call us at ${SITE_CONFIG.contact.phone} or email ${SITE_CONFIG.contact.email}. Located at ${SITE_CONFIG.location.streetAddress}, ${SITE_CONFIG.location.addressLocality}, ${SITE_CONFIG.location.addressRegion} ${SITE_CONFIG.location.postalCode}.`,
     keywords: ['contact Gardenias Healthcare', 'Milton healthcare contact', 'book appointment Milton', 'healthcare clinic Milton'],
     url: 'https://www.gardenias-healthcare.net/contact',
   });
 }
 
-export default function ContactPage() {
+export default async function ContactPage() {
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: 'Home', url: `${SITE_CONFIG.baseUrl}/` },
     { name: 'Contact', url: `${SITE_CONFIG.baseUrl}/contact` },
   ]);
+  const organizationSchema = await getOrganizationSchema();
 
   return (
     <>
       {/* Structured Data */}
       <Script
+        id="organization-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+      />
+      <Script
         id="breadcrumb-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      
+
       <Box>
         {/* Hero Section */}
       <ContactHeroSection

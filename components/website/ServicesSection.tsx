@@ -2,10 +2,11 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { Box, Container, Typography, Card, CardContent, Chip } from '@mui/material';
+import Image from 'next/image';
 import Link from 'next/link';
 import { FirstAid, Heart, Activity, Brain, Baby, Barbell } from 'phosphor-react';
 import { PublicCategory, PublicService } from '@/lib/publicCategoryService';
-import { ServerCategory, ServerService } from '@/lib/serverDataService';
+import { PublicCategoryData, PublicServiceData } from '@/lib/publicSiteData';
 
 // Default icon mapping based on category name patterns
 const getDefaultIcon = (categoryName: string, color: string) => {
@@ -20,8 +21,8 @@ const getDefaultIcon = (categoryName: string, color: string) => {
 };
 
 interface ServicesSectionProps {
-  initialCategories: ServerCategory[];
-  initialServices: ServerService[];
+  initialCategories: PublicCategoryData[];
+  initialServices: PublicServiceData[];
 }
 
 export default function ServicesSection({ initialCategories, initialServices }: ServicesSectionProps) {
@@ -185,10 +186,6 @@ export default function ServicesSection({ initialCategories, initialServices }: 
                       position: 'relative',
                       overflow: 'hidden',
                       transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-                      backgroundImage: backgroundImage ? `url(${backgroundImage})` : 'none',
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
-                      backgroundRepeat: 'no-repeat',
                       border: isSelected ? `3px solid ${category.accentColor}` : '2px solid rgba(255,255,255,0.3)',
                       backdropFilter: 'blur(10px)',
                       boxShadow: isSelected 
@@ -239,7 +236,16 @@ export default function ServicesSection({ initialCategories, initialServices }: 
                       },
                     }}
                   >
-                    <CardContent sx={{ 
+                    {backgroundImage && (
+                      <Image
+                        src={backgroundImage}
+                        alt={category.name}
+                        fill
+                        sizes="(max-width: 600px) 50vw, (max-width: 900px) 33vw, 20vw"
+                        style={{ objectFit: 'cover', zIndex: 0 }}
+                      />
+                    )}
+                    <CardContent sx={{
                       textAlign: 'center',
                       display: 'flex',
                       alignItems: 'center',
@@ -398,12 +404,9 @@ export default function ServicesSection({ initialCategories, initialServices }: 
                       sx={{
                         position: 'relative',
                         height: { xs: 150, sm: 170, md: 180 },
-                        backgroundImage: bannerImage 
-                          ? `url(${bannerImage})`
+                        backgroundImage: bannerImage
+                          ? 'none'
                           : `linear-gradient(135deg, #e6e7e8 0%, #f5f5f5 100%)`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                        backgroundRepeat: 'no-repeat',
                         overflow: 'hidden',
                         display: 'flex',
                         flexDirection: 'column',
@@ -421,6 +424,15 @@ export default function ServicesSection({ initialCategories, initialServices }: 
                         },
                       }}
                     >
+                      {bannerImage && (
+                        <Image
+                          src={bannerImage}
+                          alt={service.name}
+                          fill
+                          sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw"
+                          style={{ objectFit: 'cover' }}
+                        />
+                      )}
                       {/* Service Title - At Bottom of Banner */}
                       <Typography
                         sx={{
@@ -463,7 +475,7 @@ export default function ServicesSection({ initialCategories, initialServices }: 
                               fontFamily: '"Source Sans Pro", sans-serif',
                               fontSize: '0.75rem',
                               fontWeight: 600,
-                              color: '#999',
+                              color: '#767676',
                               textTransform: 'uppercase',
                               letterSpacing: '0.5px',
                               mb: 1,
@@ -505,7 +517,7 @@ export default function ServicesSection({ initialCategories, initialServices }: 
                             sx={{
                               fontFamily: '"Source Sans Pro", sans-serif',
                               fontSize: '0.85rem',
-                              color: '#999',
+                              color: '#767676',
                               fontWeight: 500,
                             }}
                           >
@@ -577,12 +589,10 @@ export default function ServicesSection({ initialCategories, initialServices }: 
                         </Link>
 
                         {/* Book Now Button */}
-                        {service.bookingLink && (
+                        {service.slug && (
                           <Box
-                            component="a"
-                            href={service.bookingLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                            component={Link}
+                            href={`/book?service=${service.slug}`}
                             sx={{
                               bgcolor: '#008d80',
                               color: 'white',
@@ -619,7 +629,7 @@ export default function ServicesSection({ initialCategories, initialServices }: 
                 <Typography 
                   sx={{ 
                     fontFamily: '"Source Sans Pro", sans-serif',
-                    color: '#999', 
+                    color: '#767676', 
                     fontSize: '1.1rem',
                   }}
                 >

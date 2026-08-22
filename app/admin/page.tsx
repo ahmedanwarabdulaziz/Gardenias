@@ -13,10 +13,10 @@ import {
   CircularProgress,
 } from '@mui/material';
 import { Lock, Dashboard } from '@mui/icons-material';
-import AuthService from '@/lib/auth';
+import { createClient } from '@/lib/supabase/client';
 
 export default function AdminLoginPage() {
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -27,18 +27,33 @@ export default function AdminLoginPage() {
     setLoading(true);
     setError('');
 
-    try {
-      const success = await AuthService.login(username, password);
-      if (success) {
-        router.push('/admin/dashboard');
-      } else {
-        setError('Invalid username or password. Please try again.');
-      }
-    } catch {
-      setError('Login failed. Please try again.');
-    } finally {
+    const supabase = createClient();
+    const { data, error: signInError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (signInError || !data.user) {
+      setError('Invalid email or password. Please try again.');
       setLoading(false);
+      return;
     }
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', data.user.id)
+      .single();
+
+    if (profile?.role !== 'admin') {
+      setError('This account does not have admin access.');
+      await supabase.auth.signOut();
+      setLoading(false);
+      return;
+    }
+
+    router.push('/admin/dashboard');
+    router.refresh();
   };
 
   return (
@@ -67,7 +82,7 @@ export default function AdminLoginPage() {
               Admin Login
             </Typography>
             <Typography variant="body1" color="text.secondary">
-              Enter your password to access the healthcare dashboard
+              Sign in to access the healthcare dashboard
             </Typography>
           </Box>
 
@@ -81,9 +96,9 @@ export default function AdminLoginPage() {
             <TextField
               fullWidth
               type="email"
-              label="Username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              label="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               disabled={loading}
               sx={{ mb: 3 }}
               InputProps={{
@@ -93,7 +108,7 @@ export default function AdminLoginPage() {
             <TextField
               fullWidth
               type="password"
-              label="Admin Password"
+              label="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={loading}
@@ -107,16 +122,11 @@ export default function AdminLoginPage() {
               fullWidth
               variant="contained"
               size="large"
-              disabled={loading || !username || !password}
-              sx={{ mb: 2 }}
+              disabled={loading || !email || !password}
             >
               {loading ? <CircularProgress size={24} /> : 'Login to Dashboard'}
             </Button>
           </form>
-
-          <Typography variant="body2" color="text.secondary">
-            Username: <strong>admin@a.com</strong> | Password: <strong>5550555</strong>
-          </Typography>
         </Paper>
       </Container>
     </Box>

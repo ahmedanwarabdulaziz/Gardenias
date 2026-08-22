@@ -97,7 +97,7 @@ export async function GET(request: NextRequest) {
         const chunkSize = 30; // Chunk to avoid extremely massive promise.all blocks
         for (let i = 0; i < idsToFetch.length; i += chunkSize) {
           const chunk = idsToFetch.slice(i, i + chunkSize);
-          const customerPromises = chunk.map(id => client.customers.retrieve(id).catch(() => null));
+          const customerPromises = chunk.map(id => client.customers.get({ customerId: id }).catch(() => null));
           const customerResults = await Promise.all(customerPromises);
           
           customerResults.forEach((res: any) => {

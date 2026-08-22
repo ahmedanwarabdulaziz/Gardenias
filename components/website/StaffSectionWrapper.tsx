@@ -1,21 +1,12 @@
 'use client';
 
-import dynamic from 'next/dynamic';
-import { ServerStaffMember } from '@/lib/serverDataService';
-
-const StaffSectionInteractive = dynamic(
-  () => import('@/components/website/StaffSectionInteractive'),
-  { 
-    ssr: false,
-    loading: () => <div style={{ height: '400px', backgroundColor: '#f8faf9' }} />,
-  }
-);
+import StaffSectionInteractive from '@/components/website/StaffSectionInteractive';
+import { PublicStaffData } from '@/lib/publicSiteData';
 
 interface StaffSectionWrapperProps {
-  initialStaff: ServerStaffMember[];
+  initialStaff: PublicStaffData[];
 }
 
 export default function StaffSectionWrapper({ initialStaff }: StaffSectionWrapperProps) {
   return <StaffSectionInteractive initialStaff={initialStaff} />;
 }
-

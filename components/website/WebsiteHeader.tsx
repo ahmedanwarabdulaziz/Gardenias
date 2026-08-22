@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AppBar,
   Toolbar,
@@ -17,12 +17,13 @@ import {
   Paper,
   Divider,
 } from '@mui/material';
-import { List as MenuIcon, Phone, CaretDown } from 'phosphor-react';
+import { List as MenuIcon, Phone, CaretDown, UserCircle } from 'phosphor-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { PublicCategory, PublicService } from '@/lib/publicCategoryService';
 import { PublicStaffMember } from '@/lib/publicStaffService';
-import { ServerCategory, ServerService, ServerStaffMember } from '@/lib/serverDataService';
+import { PublicCategoryData, PublicServiceData, PublicStaffData } from '@/lib/publicSiteData';
+import { createClient } from '@/lib/supabase/client';
 
 const navigationItems = [
   { label: 'Home', href: '/' },
@@ -33,30 +34,73 @@ const navigationItems = [
 ];
 
 interface WebsiteHeaderProps {
-  initialCategories: ServerCategory[];
-  initialServices: ServerService[];
-  initialStaff: ServerStaffMember[];
+  initialCategories: PublicCategoryData[];
+  initialServices: PublicServiceData[];
+  initialStaff: PublicStaffData[];
 }
 
 export default function WebsiteHeader({ initialCategories, initialServices, initialStaff }: WebsiteHeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [servicesMenuOpen, setServicesMenuOpen] = useState(false);
-  const [staffMenuOpen, setStaffMenuOpen] = useState(false);
+  // Single source of truth for which desktop dropdown is open — replaces
+  // the old two-boolean setup, which let both menus independently race
+  // against their own unmanaged setTimeout closers.
+  const [openMenu, setOpenMenu] = useState<'services' | 'staff' | null>(null);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [mobileStaffOpen, setMobileStaffOpen] = useState(false);
-  
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   // Convert server types to client types (they're compatible)
   const categories = initialCategories as PublicCategory[];
   const services = initialServices as PublicService[];
   const staff = initialStaff as PublicStaffMember[];
+
+  useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data: { user } }) => setIsLoggedIn(!!user));
+    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
+      setIsLoggedIn(!!session?.user);
+    });
+    return () => subscription.subscription.unsubscribe();
+  }, []);
+
+  // The previous version attached onMouseEnter/onMouseLeave to BOTH the
+  // trigger and the dropdown panel and closed on a bare setTimeout that was
+  // never cancelled — rapid in/out hovering stacked up multiple pending
+  // closes that fired out of order, which is what produced the glitchy/
+  // stuck-open-or-shut feeling. This keeps one timeout ref, always
+  // cleared before scheduling a new one, and the open/close handlers live
+  // only on the shared wrapper so there's a single continuous hover region
+  // instead of two elements racing each other.
+  const openMenuNow = (menu: 'services' | 'staff') => {
+    if (closeTimeoutRef.current) {
+      clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+    setOpenMenu(menu);
+  };
+
+  const scheduleMenuClose = () => {
+    if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
+    closeTimeoutRef.current = setTimeout(() => setOpenMenu(null), 150);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
+    };
+  }, []);
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
   };
 
   const handleMenuClose = () => {
-    setServicesMenuOpen(false);
-    setStaffMenuOpen(false);
+    if (closeTimeoutRef.current) {
+      clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+    setOpenMenu(null);
     setMobileServicesOpen(false);
     setMobileStaffOpen(false);
   };
@@ -227,6 +271,26 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
             )}
           </Box>
         ))}
+        <ListItem disablePadding>
+          <ListItemButton
+            component={Link}
+            href={isLoggedIn ? '/account' : '/account/login'}
+            onClick={handleDrawerToggle}
+            sx={{
+              py: 1.5,
+              '&:hover': { bgcolor: 'rgba(0, 141, 128, 0.08)' },
+            }}
+          >
+            <ListItemText
+              primary={isLoggedIn ? 'My Account' : 'Sign In'}
+              primaryTypographyProps={{
+                fontFamily: '"Source Sans Pro", sans-serif',
+                fontWeight: 500,
+                color: '#008d80',
+              }}
+            />
+          </ListItemButton>
+        </ListItem>
       </List>
     </Box>
   );
@@ -309,29 +373,27 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                   key={item.label}
                   onMouseEnter={() => {
                     if (item.hasDropdown) {
-                      if (item.type === 'services') {
-                        setServicesMenuOpen(true);
-                      } else if (item.type === 'staff') {
-                        setStaffMenuOpen(true);
-                      }
+                      openMenuNow(item.type as 'services' | 'staff');
                     }
                   }}
-                  onMouseLeave={(e) => {
+                  onMouseLeave={() => {
                     if (item.hasDropdown) {
-                      // Check if mouse is moving to the dropdown menu
-                      const relatedTarget = e.relatedTarget as HTMLElement;
-                      if (relatedTarget && relatedTarget.closest('[data-dropdown-menu]')) {
-                        return; // Don't close if moving to dropdown
-                      }
-                      
-                      // Add a small delay to allow moving to dropdown
-                      setTimeout(() => {
-                        if (item.type === 'services') {
-                          setServicesMenuOpen(false);
-                        } else if (item.type === 'staff') {
-                          setStaffMenuOpen(false);
-                        }
-                      }, 150);
+                      scheduleMenuClose();
+                    }
+                  }}
+                  onFocus={() => {
+                    if (item.hasDropdown) {
+                      openMenuNow(item.type as 'services' | 'staff');
+                    }
+                  }}
+                  onBlur={() => {
+                    if (item.hasDropdown) {
+                      scheduleMenuClose();
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (item.hasDropdown && e.key === 'Escape') {
+                      handleMenuClose();
                     }
                   }}
                   sx={{ position: 'relative' }}
@@ -340,8 +402,14 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                     component={Link}
                     href={item.href}
                     endIcon={item.hasDropdown ? <CaretDown size={16} weight="bold" /> : null}
-                    sx={{ 
-                      color: '#008d80',
+                    aria-haspopup={item.hasDropdown ? 'true' : undefined}
+                    aria-expanded={item.hasDropdown ? openMenu === item.type : undefined}
+                    sx={{
+                      // #008d80 measures ~4.1:1 on white, just under the 4.5:1
+                      // AA threshold for normal-weight text at this size —
+                      // #007067 (already used as the hover shade elsewhere)
+                      // clears it.
+                      color: '#007067',
                       textTransform: 'none',
                       fontFamily: '"Source Sans Pro", sans-serif',
                       fontWeight: 600,
@@ -360,17 +428,15 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                   </Button>
 
                   {/* Services Mega Menu Dropdown */}
-                  {item.hasDropdown && item.type === 'services' && servicesMenuOpen && categories.length > 0 && (
+                  {item.hasDropdown && item.type === 'services' && openMenu === 'services' && categories.length > 0 && (
                     <Paper
-                      data-dropdown-menu="true"
-                      onMouseEnter={() => setServicesMenuOpen(true)}
-                      onMouseLeave={() => setServicesMenuOpen(false)}
                       sx={{
                         position: 'absolute',
                         top: '100%',
                         left: { xs: '50%', md: '50%' },
                         transform: 'translateX(-50%)',
-                        mt: 0.5,
+                        mt: 0,
+                        pt: 0.5,
                         width: { xs: 'calc(100vw - 32px)', sm: '600px', md: '700px', lg: '800px' },
                         maxWidth: { xs: 'calc(100vw - 32px)', md: '90vw' },
                         maxHeight: { xs: '70vh', md: '80vh' },
@@ -501,7 +567,7 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                                       sx={{
                                         fontFamily: '"Source Sans Pro", sans-serif',
                                         fontSize: '0.85rem',
-                                        color: '#999',
+                                        color: '#767676',
                                         fontStyle: 'italic',
                                         px: 2,
                                       }}
@@ -550,17 +616,15 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                   )}
 
                   {/* Staff Dropdown Menu */}
-                  {item.hasDropdown && item.type === 'staff' && staffMenuOpen && staff.length > 0 && (
+                  {item.hasDropdown && item.type === 'staff' && openMenu === 'staff' && staff.length > 0 && (
                     <Paper
-                      data-dropdown-menu="true"
-                      onMouseEnter={() => setStaffMenuOpen(true)}
-                      onMouseLeave={() => setStaffMenuOpen(false)}
                       sx={{
                         position: 'absolute',
                         top: '100%',
                         left: { xs: '50%', md: '50%' },
                         transform: 'translateX(-50%)',
-                        mt: 0.5,
+                        mt: 0,
+                        pt: 0.5,
                         width: { xs: 'calc(100vw - 32px)', sm: '350px', md: '400px' },
                         maxWidth: { xs: 'calc(100vw - 32px)', md: '90vw' },
                         maxHeight: { xs: '70vh', md: '80vh' },
@@ -623,9 +687,11 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                               >
                                 <Box
                                   sx={{
+                                    position: 'relative',
                                     width: 48,
                                     height: 48,
                                     borderRadius: '50%',
+                                    overflow: 'hidden',
                                     bgcolor: '#008d80',
                                     color: 'white',
                                     display: 'flex',
@@ -635,12 +701,13 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                                     fontWeight: 700,
                                     fontSize: '1.2rem',
                                     flexShrink: 0,
-                                    backgroundImage: member.picture ? `url(${member.picture})` : 'none',
-                                    backgroundSize: 'cover',
-                                    backgroundPosition: 'center',
                                   }}
                                 >
-                                  {!member.picture && member.name.charAt(0).toUpperCase()}
+                                  {member.picture ? (
+                                    <Image src={member.picture} alt={member.name} fill sizes="48px" style={{ objectFit: 'cover' }} />
+                                  ) : (
+                                    member.name.charAt(0).toUpperCase()
+                                  )}
                                 </Box>
                                 <Box sx={{ flex: 1, minWidth: 0 }}>
                                   <Typography
@@ -709,7 +776,30 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                   )}
                 </Box>
               ))}
-              
+
+              <Button
+                component={Link}
+                href={isLoggedIn ? '/account' : '/account/login'}
+                startIcon={<UserCircle size={18} weight="bold" />}
+                sx={{
+                  color: '#008d80',
+                  textTransform: 'none',
+                  fontFamily: '"Source Sans Pro", sans-serif',
+                  fontWeight: 600,
+                  fontSize: { md: '0.95rem', lg: '1rem' },
+                  px: { md: 1.5, lg: 2 },
+                  py: 1,
+                  minWidth: 'auto',
+                  whiteSpace: 'nowrap',
+                  '&:hover': {
+                    bgcolor: 'rgba(0, 141, 128, 0.08)',
+                    color: '#006b5f',
+                  },
+                }}
+              >
+                {isLoggedIn ? 'My Account' : 'Sign In'}
+              </Button>
+
               <Button
                 component={Link}
                 href="/book"

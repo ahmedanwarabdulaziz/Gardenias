@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSquareClient, serializeSquareData } from '@/lib/square';
+import { getSquareClient, serializeSquareData, extractSquareError } from '@/lib/square';
 import { randomUUID } from 'crypto';
+import { createClient } from '@/lib/supabase/server';
 
 export async function POST(request: NextRequest) {
   try {
@@ -31,11 +32,30 @@ export async function POST(request: NextRequest) {
     }
 
     const client = getSquareClient();
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
 
-    // ── 1. Create or find the customer ──────────────────────────────
+    let profileId: string | null = null;
     let customerId: string | undefined;
 
-    if (customerEmail) {
+    // Logged-in customers: reuse their stored Square customer id instead of
+    // searching by email every time.
+    if (user) {
+      profileId = user.id;
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('square_customer_id')
+        .eq('id', user.id)
+        .single();
+      customerId = profile?.square_customer_id || undefined;
+      if (customerId) {
+        console.log('[save-card] Using stored Square customer id for logged-in user:', customerId);
+      }
+    }
+
+    // ── 1. Create or find the customer (guests, or a logged-in user whose
+    //       profile doesn't have a Square customer id yet) ───────────────
+    if (!customerId && customerEmail) {
       const searchResponse = await client.customers.search({
         query: {
           filter: {
@@ -71,6 +91,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Persist the Square customer id onto the profile the first time it's
+    // resolved, so future bookings/cards for this user skip the lookup.
+    if (profileId) {
+      await supabase
+        .from('profiles')
+        .update({ square_customer_id: customerId })
+        .eq('id', profileId)
+        .is('square_customer_id', null);
+    }
+
     // ── 2. Save card on file using the Cards API ────────────────────
     console.log('[save-card] Calling cards.create with sourceId and customerId:', customerId);
     const cardResponse = await client.cards.create({
@@ -92,24 +122,8 @@ export async function POST(request: NextRequest) {
       card: serializeSquareData(card) as Record<string, unknown>,
     });
   } catch (error: unknown) {
-    const errObj = error as Record<string, unknown>;
-    console.error('[save-card] Error:', {
-      message: errObj?.message,
-      statusCode: errObj?.statusCode,
-      body: errObj?.body,
-      errors: errObj?.errors,
-    });
-
-    // Extract Square API error details for the frontend
-    let errorMessage = 'Failed to save card';
-    if (errObj?.body && typeof errObj.body === 'object') {
-      const body = errObj.body as { errors?: Array<{ detail?: string }> };
-      errorMessage = body.errors?.map(e => e.detail).join(', ') || errorMessage;
-    } else if (error instanceof Error) {
-      errorMessage = error.message;
-    }
-
-    return NextResponse.json({ error: errorMessage }, { status: 500 });
+    console.error('[save-card] Error:', error);
+    const { message, status } = extractSquareError(error, 'Failed to save card');
+    return NextResponse.json({ error: message }, { status });
   }
 }
-

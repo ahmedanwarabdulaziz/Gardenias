@@ -1,19 +1,12 @@
-import {
-  collection,
-  getDocs,
-  query,
-  orderBy,
-} from 'firebase/firestore';
-import { db } from './firebase';
+import { createClient } from './supabase/client';
 
-// Generate slug from name
 function generateSlug(name: string): string {
   return name
     .toLowerCase()
     .trim()
-    .replace(/[^\w\s-]/g, '') // Remove special characters
-    .replace(/\s+/g, '-') // Replace spaces with hyphens
-    .replace(/-+/g, '-') // Replace multiple hyphens with single
+    .replace(/[^\w\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
     .trim();
 }
 
@@ -43,63 +36,55 @@ export interface PublicStaffMember {
   order: number;
 }
 
+function mapStaffRow(row: Record<string, unknown>): PublicStaffMember {
+  const name = (row.name as string) || '';
+  return {
+    id: row.id as string,
+    name,
+    title: (row.title as string) || '',
+    slug: (row.slug as string) || generateSlug(name),
+    picture: (row.picture_url as string) || undefined,
+    heroImage: (row.hero_image_url as string) || undefined,
+    shortDescription: (row.short_description as string) || '',
+    shortBio: (row.short_bio as string) || undefined,
+    fullBiography: (row.full_biography as string) || undefined,
+    credentials: (row.credentials as string) || undefined,
+    areasOfSpecialization: (row.areas_of_specialization as string[]) || [],
+    yearsOfExperience: (row.years_of_experience as string) || undefined,
+    spokenLanguages: (row.spoken_languages as string[]) || [],
+    education: (row.education as PublicStaffMember['education']) || [],
+    associations: (row.associations as string) || undefined,
+    email: (row.email as string) || undefined,
+    phone: (row.phone as string) || undefined,
+    bookingLink: (row.booking_link as string) || undefined,
+    order: (row.display_order as number) ?? 0,
+  };
+}
+
 // Public service - no authentication required for website display
 export class PublicStaffService {
-  // Get all active staff members for public display
   static async getPublicStaff(): Promise<PublicStaffMember[]> {
-    try {
-      const staffRef = collection(db, 'staff');
-      const q = query(staffRef, orderBy('order', 'asc'));
-      const querySnapshot = await getDocs(q);
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from('staff')
+      .select('*')
+      .eq('is_active', true)
+      .order('display_order', { ascending: true });
 
-      const staff = querySnapshot.docs
-        .map(doc => {
-          const data = doc.data();
-          // Generate slug from name if not provided
-          const slug = data.slug || generateSlug(data.name);
-          return {
-            id: doc.id,
-            name: data.name,
-            title: data.title,
-            slug: slug,
-            picture: data.picture,
-            heroImage: data.heroImage,
-            shortDescription: data.shortDescription,
-            shortBio: data.shortBio,
-            fullBiography: data.fullBiography,
-            credentials: data.credentials,
-            areasOfSpecialization: data.areasOfSpecialization || [],
-            yearsOfExperience: data.yearsOfExperience,
-            spokenLanguages: data.spokenLanguages || [],
-            education: data.education || [],
-            associations: data.associations,
-            email: data.email,
-            phone: data.phone,
-            bookingLink: data.bookingLink,
-            isActive: data.isActive,
-            order: data.order ?? 0,
-          };
-        })
-        .filter(member => member.isActive); // Filter active in memory
-
-      return staff as PublicStaffMember[];
-    } catch (error) {
+    if (error) {
       console.error('Error fetching public staff:', error);
       return [];
     }
+    return (data || []).map(mapStaffRow);
   }
 
-  // Get a single staff member by slug
   static async getStaffBySlug(slug: string): Promise<PublicStaffMember | null> {
     try {
       const allStaff = await this.getPublicStaff();
-      // Only match by slug, not by ID (for professional URLs)
-      const staff = allStaff.find(s => s.slug === slug);
-      return staff || null;
+      return allStaff.find((s) => s.slug === slug) || null;
     } catch (error) {
       console.error('Error fetching staff by slug:', error);
       return null;
     }
   }
 }
-

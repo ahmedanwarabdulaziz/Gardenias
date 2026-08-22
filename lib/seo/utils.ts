@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { SITE_CONFIG } from './config';
+import { getEnabledSocialLinks } from '@/lib/publicSiteData';
 
 export interface SEOData {
   title?: string;
@@ -33,8 +34,10 @@ export function generateMetadata(data: SEOData = {}): Metadata {
     nofollow = false,
   } = data;
 
-  const fullTitle = title 
-    ? `${title} | ${SITE_CONFIG.name}`
+  const fullTitle = title
+    ? title.includes(SITE_CONFIG.name)
+      ? title
+      : `${title} | ${SITE_CONFIG.name}`
     : SITE_CONFIG.defaultTitle;
 
   const metaDescription = description || SITE_CONFIG.defaultDescription;
@@ -108,9 +111,16 @@ export function generateMetadata(data: SEOData = {}): Metadata {
 }
 
 /**
- * Generate JSON-LD structured data for Organization
+ * Generate JSON-LD structured data for Organization.
+ * Pass `socialLinks` (live, enabled links from the social_media table) to
+ * override the static config fallback — without it, `sameAs` is empty
+ * since SITE_CONFIG.social is never actually populated at runtime.
  */
-export function generateOrganizationSchema() {
+export function generateOrganizationSchema(options?: { socialLinks?: string[] }) {
+  const sameAs = options?.socialLinks?.length
+    ? options.socialLinks
+    : Object.values(SITE_CONFIG.social).filter(Boolean);
+
   return {
     '@context': 'https://schema.org',
     '@type': 'MedicalBusiness',
@@ -120,6 +130,7 @@ export function generateOrganizationSchema() {
     logo: SITE_CONFIG.organization.logo,
     image: SITE_CONFIG.organization.logo,
     description: SITE_CONFIG.defaultDescription,
+    priceRange: SITE_CONFIG.priceRange,
     address: {
       '@type': 'PostalAddress',
       streetAddress: SITE_CONFIG.location.streetAddress,
@@ -127,6 +138,11 @@ export function generateOrganizationSchema() {
       addressRegion: SITE_CONFIG.location.addressRegion,
       postalCode: SITE_CONFIG.location.postalCode,
       addressCountry: SITE_CONFIG.location.addressCountry,
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: SITE_CONFIG.location.latitude,
+      longitude: SITE_CONFIG.location.longitude,
     },
     contactPoint: {
       '@type': 'ContactPoint',
@@ -141,8 +157,20 @@ export function generateOrganizationSchema() {
       name: SITE_CONFIG.location.addressLocality,
     },
     openingHoursSpecification: SITE_CONFIG.businessHours,
-    sameAs: Object.values(SITE_CONFIG.social).filter(Boolean),
+    sameAs,
   };
+}
+
+/**
+ * Convenience wrapper: fetches live social links and builds the Organization
+ * schema in one call, so every content page can include real business
+ * markup (not just the homepage) without repeating the fetch.
+ */
+export async function getOrganizationSchema() {
+  const socialLinks = await getEnabledSocialLinks();
+  return generateOrganizationSchema({
+    socialLinks: socialLinks.map((link) => link.url).filter(Boolean),
+  });
 }
 
 /**

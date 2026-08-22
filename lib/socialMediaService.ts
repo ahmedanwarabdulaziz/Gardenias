@@ -1,14 +1,4 @@
-import {
-  collection,
-  doc,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  getDocs,
-  serverTimestamp,
-} from 'firebase/firestore';
-import { db } from './firebase';
-import AuthService from './auth';
+import { createClient } from './supabase/client';
 
 export interface SocialMedia {
   id: string;
@@ -22,106 +12,98 @@ export interface SocialMedia {
   createdBy: string;
 }
 
+interface SocialMediaRow {
+  id: string;
+  name: string | null;
+  platform: SocialMedia['platform'];
+  url: string;
+  is_enabled: boolean;
+  display_order: number;
+  created_at: string;
+  updated_at: string;
+  created_by: string | null;
+}
+
+function rowToSocialMedia(row: SocialMediaRow): SocialMedia {
+  return {
+    id: row.id,
+    name: row.name || '',
+    platform: row.platform,
+    url: row.url,
+    isEnabled: row.is_enabled,
+    displayOrder: row.display_order,
+    createdAt: new Date(row.created_at),
+    updatedAt: new Date(row.updated_at),
+    createdBy: row.created_by || '',
+  };
+}
+
 export class SocialMediaService {
-  private static readonly COLLECTION_NAME = 'socialMedia';
+  private static readonly TABLE_NAME = 'social_media';
 
-  // Get all social media links
   static async getAllSocialMedia(): Promise<SocialMedia[]> {
-    try {
-      const socialMediaRef = collection(db, this.COLLECTION_NAME);
-      const querySnapshot = await getDocs(socialMediaRef);
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from(this.TABLE_NAME)
+      .select('*')
+      .order('display_order', { ascending: true });
 
-      const items = querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        name: doc.data().name,
-        platform: doc.data().platform,
-        url: doc.data().url || '',
-        isEnabled: doc.data().isEnabled ?? false,
-        displayOrder: doc.data().displayOrder ?? 0,
-        createdAt: doc.data().createdAt?.toDate() || new Date(),
-        updatedAt: doc.data().updatedAt?.toDate() || new Date(),
-        createdBy: doc.data().createdBy || '',
-      })) as SocialMedia[];
-
-      // Sort by display order in memory
-      return items.sort((a, b) => a.displayOrder - b.displayOrder);
-    } catch (error) {
-      console.error('Error fetching social media:', error);
-      throw error;
-    }
+    if (error) throw error;
+    return (data as SocialMediaRow[]).map(rowToSocialMedia);
   }
 
-  // Get enabled social media links (for public display)
   static async getEnabledSocialMedia(): Promise<SocialMedia[]> {
-    try {
-      const socialMediaRef = collection(db, this.COLLECTION_NAME);
-      const querySnapshot = await getDocs(socialMediaRef);
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from(this.TABLE_NAME)
+      .select('*')
+      .eq('is_enabled', true)
+      .order('display_order', { ascending: true });
 
-      const items = querySnapshot.docs
-        .map(doc => ({
-          id: doc.id,
-          name: doc.data().name,
-          platform: doc.data().platform,
-          url: doc.data().url || '',
-          isEnabled: doc.data().isEnabled ?? false,
-          displayOrder: doc.data().displayOrder ?? 0,
-          createdAt: doc.data().createdAt?.toDate() || new Date(),
-          updatedAt: doc.data().updatedAt?.toDate() || new Date(),
-          createdBy: doc.data().createdBy || '',
-        }))
-        .filter(item => item.isEnabled && item.url) as SocialMedia[];
-
-      // Sort by display order in memory
-      return items.sort((a, b) => a.displayOrder - b.displayOrder);
-    } catch (error) {
+    if (error) {
       console.error('Error fetching enabled social media:', error);
       return [];
     }
+    return (data as SocialMediaRow[]).filter((row) => row.url).map(rowToSocialMedia);
   }
 
-  // Add new social media link
   static async addSocialMedia(data: Omit<SocialMedia, 'id' | 'createdAt' | 'updatedAt' | 'createdBy'>): Promise<string> {
-    try {
-      const user = AuthService.getCurrentUser();
-      
-      const socialMediaRef = collection(db, this.COLLECTION_NAME);
-      const docRef = await addDoc(socialMediaRef, {
-        ...data,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-        createdBy: user?.username || 'system',
-      });
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
 
-      return docRef.id;
-    } catch (error) {
-      console.error('Error adding social media:', error);
-      throw error;
-    }
+    const { data: inserted, error } = await supabase
+      .from(this.TABLE_NAME)
+      .insert({
+        name: data.name,
+        platform: data.platform,
+        url: data.url,
+        is_enabled: data.isEnabled,
+        display_order: data.displayOrder,
+        created_by: user?.id,
+      })
+      .select('id')
+      .single();
+
+    if (error) throw error;
+    return inserted.id;
   }
 
-  // Update social media link
   static async updateSocialMedia(id: string, data: Partial<Omit<SocialMedia, 'id' | 'createdAt' | 'updatedAt' | 'createdBy'>>): Promise<void> {
-    try {
-      const socialMediaRef = doc(db, this.COLLECTION_NAME, id);
-      await updateDoc(socialMediaRef, {
-        ...data,
-        updatedAt: serverTimestamp(),
-      });
-    } catch (error) {
-      console.error('Error updating social media:', error);
-      throw error;
-    }
+    const update: Record<string, unknown> = {};
+    if (data.name !== undefined) update.name = data.name;
+    if (data.platform !== undefined) update.platform = data.platform;
+    if (data.url !== undefined) update.url = data.url;
+    if (data.isEnabled !== undefined) update.is_enabled = data.isEnabled;
+    if (data.displayOrder !== undefined) update.display_order = data.displayOrder;
+
+    const supabase = createClient();
+    const { error } = await supabase.from(this.TABLE_NAME).update(update).eq('id', id);
+    if (error) throw error;
   }
 
-  // Delete social media link
   static async deleteSocialMedia(id: string): Promise<void> {
-    try {
-      const socialMediaRef = doc(db, this.COLLECTION_NAME, id);
-      await deleteDoc(socialMediaRef);
-    } catch (error) {
-      console.error('Error deleting social media:', error);
-      throw error;
-    }
+    const supabase = createClient();
+    const { error } = await supabase.from(this.TABLE_NAME).delete().eq('id', id);
+    if (error) throw error;
   }
 }
-

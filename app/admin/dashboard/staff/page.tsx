@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { StaffService, StaffMember } from '@/lib/staffService';
-import { LocalStaffService } from '@/lib/localStaffService';
 import {
   Box,
   Container,
@@ -19,6 +18,8 @@ import {
   FormControlLabel,
   Avatar,
   Tooltip,
+  Snackbar,
+  Alert,
 } from '@mui/material';
 import {
   Add as AddIcon,
@@ -207,6 +208,11 @@ export default function StaffPage() {
   const [openDialog, setOpenDialog] = useState(false);
   const [editingStaff, setEditingStaff] = useState<StaffMember | null>(null);
   const [deleteDialog, setDeleteDialog] = useState<string | null>(null);
+  const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
+    open: false,
+    message: '',
+    severity: 'success',
+  });
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -215,20 +221,14 @@ export default function StaffPage() {
     })
   );
 
-  // Load staff from Firebase with localStorage fallback
   useEffect(() => {
     const loadStaff = async () => {
       try {
-        // Try Firebase first
         const staffData = await StaffService.getStaff();
         setStaff(staffData);
-        console.log('Loaded staff from Firebase');
       } catch (error) {
-        console.error('Firebase error, using localStorage:', error);
-        // Fallback to localStorage
-        const localStaff = LocalStaffService.getStaff();
-        setStaff(localStaff);
-        console.log('Loaded staff from localStorage');
+        console.error('Error loading staff:', error);
+        setSnackbar({ open: true, message: 'Failed to load staff', severity: 'error' });
       }
     };
 
@@ -250,24 +250,15 @@ export default function StaffPage() {
 
       setStaff(newStaff);
 
-      // Update order in Firebase with localStorage fallback
       try {
         const staffUpdates = newStaff.map((member, index) => ({
           id: member.id,
           order: index,
         }));
-        
-        // Try Firebase first
         await StaffService.updateStaffOrder(staffUpdates);
-        console.log('Staff order updated in Firebase');
       } catch (error) {
-        console.error('Firebase error, using localStorage:', error);
-        // Fallback to localStorage
-        LocalStaffService.updateStaffOrder(newStaff.map((member, index) => ({
-          id: member.id,
-          order: index,
-        })));
-        console.log('Staff order updated in localStorage');
+        console.error('Error updating staff order:', error);
+        setSnackbar({ open: true, message: 'Failed to update staff order', severity: 'error' });
       }
     }
   };
@@ -289,18 +280,14 @@ export default function StaffPage() {
   const confirmDelete = async () => {
     if (deleteDialog) {
       try {
-        // Try Firebase first
         await StaffService.deleteStaff(deleteDialog);
-        console.log('Staff deleted from Firebase');
+        setStaff(staff.filter((member) => member.id !== deleteDialog));
+        setDeleteDialog(null);
+        setSnackbar({ open: true, message: 'Staff member deleted successfully', severity: 'success' });
       } catch (error) {
-        console.error('Firebase error, using localStorage:', error);
-        // Fallback to localStorage
-        LocalStaffService.deleteStaff(deleteDialog);
-        console.log('Staff deleted from localStorage');
+        console.error('Error deleting staff:', error);
+        setSnackbar({ open: true, message: 'Failed to delete staff member', severity: 'error' });
       }
-      
-      setStaff(staff.filter((member) => member.id !== deleteDialog));
-      setDeleteDialog(null);
     }
   };
 
@@ -308,57 +295,35 @@ export default function StaffPage() {
     const member = staff.find(m => m.id === id);
     if (member) {
       try {
-        // Try Firebase first
         await StaffService.toggleStaffStatus(id, !member.isActive);
-        console.log('Staff status updated in Firebase');
+        setStaff(staff.map((m) =>
+          m.id === id ? { ...m, isActive: !m.isActive } : m
+        ));
       } catch (error) {
-        console.error('Firebase error, using localStorage:', error);
-        // Fallback to localStorage
-        LocalStaffService.toggleStaffStatus(id, !member.isActive);
-        console.log('Staff status updated in localStorage');
+        console.error('Error toggling staff status:', error);
+        setSnackbar({ open: true, message: 'Failed to update staff status', severity: 'error' });
       }
-      
-      setStaff(staff.map((m) =>
-        m.id === id ? { ...m, isActive: !m.isActive } : m
-      ));
     }
   };
 
   const handleSaveStaff = async (staffData: Omit<StaffMember, 'id' | 'order' | 'createdAt' | 'updatedAt'>) => {
     try {
       if (editingStaff) {
-        // Update existing staff
-        try {
-          await StaffService.updateStaff(editingStaff.id, staffData);
-          console.log('Staff updated in Firebase');
-        } catch (error) {
-          console.error('Firebase error, using localStorage:', error);
-          LocalStaffService.updateStaff(editingStaff.id, staffData);
-          console.log('Staff updated in localStorage');
-        }
-        
+        await StaffService.updateStaff(editingStaff.id, staffData);
         setStaff(staff.map((member) =>
           member.id === editingStaff.id
             ? { ...member, ...staffData, updatedAt: new Date() }
             : member
         ));
+        setSnackbar({ open: true, message: 'Staff member updated successfully', severity: 'success' });
       } else {
-        // Add new staff
         const newStaffData = {
           ...staffData,
           order: staff.length,
         };
-        
-        let newId: string;
-        try {
-          newId = await StaffService.addStaff(newStaffData);
-          console.log('Staff added to Firebase');
-        } catch (error) {
-          console.error('Firebase error, using localStorage:', error);
-          newId = LocalStaffService.addStaff(newStaffData);
-          console.log('Staff added to localStorage');
-        }
-        
+
+        const newId = await StaffService.addStaff(newStaffData);
+
         const newStaff: StaffMember = {
           ...newStaffData,
           id: newId,
@@ -366,11 +331,13 @@ export default function StaffPage() {
           updatedAt: new Date(),
         };
         setStaff([...staff, newStaff]);
+        setSnackbar({ open: true, message: 'Staff member added successfully', severity: 'success' });
       }
       setOpenDialog(false);
       setEditingStaff(null);
     } catch (error) {
       console.error('Error saving staff:', error);
+      setSnackbar({ open: true, message: 'Failed to save staff member', severity: 'error' });
     }
   };
 
@@ -480,6 +447,12 @@ export default function StaffPage() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      <Snackbar open={snackbar.open} autoHideDuration={6000} onClose={() => setSnackbar({ ...snackbar, open: false })}>
+        <Alert onClose={() => setSnackbar({ ...snackbar, open: false })} severity={snackbar.severity} sx={{ width: '100%' }}>
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </Container>
   );
 }

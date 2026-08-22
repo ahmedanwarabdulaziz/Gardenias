@@ -68,6 +68,7 @@ export default function ServiceInfoCards({
                   {/* Title */}
                   <Typography
                     variant="h4"
+                    component="h3"
                     sx={{
                       fontFamily: 'Playfair Display, serif',
                       color: '#ffffff',

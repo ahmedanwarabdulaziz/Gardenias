@@ -114,7 +114,7 @@ export default function HeroSection() {
           >
             <Button
               component={Link}
-              href="/contact"
+              href="/book"
               startIcon={<Phone size={20} weight="bold" />}
               sx={{
                 bgcolor: '#008d80', // Green (primary)

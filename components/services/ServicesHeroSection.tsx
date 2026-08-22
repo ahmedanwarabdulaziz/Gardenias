@@ -2,6 +2,7 @@
 
 import { Box, Container, Typography, Breadcrumbs, Link } from '@mui/material';
 import { House, CaretRight } from 'phosphor-react';
+import Image from 'next/image';
 
 interface ServicesHeroSectionProps {
   title: string;
@@ -15,10 +16,6 @@ export default function ServicesHeroSection({ title, subtitle, heroImage }: Serv
       sx={{
         position: 'relative',
         minHeight: { xs: '500px', md: '600px' },
-        backgroundImage: `url(${heroImage})`,
-        backgroundSize: 'cover',
-        backgroundPosition: { xs: '77% center', sm: '77% center', md: 'center' },
-        backgroundRepeat: 'no-repeat',
         display: 'flex',
         alignItems: 'stretch',
         overflow: 'hidden',
@@ -37,7 +34,20 @@ export default function ServicesHeroSection({ title, subtitle, heroImage }: Serv
         },
       }}
     >
-      <Container 
+      <Box
+        component={Image}
+        src={heroImage}
+        alt={title}
+        fill
+        priority
+        sizes="100vw"
+        sx={{
+          objectFit: 'cover',
+          objectPosition: { xs: '77% center', sm: '77% center', md: 'center' },
+          zIndex: 0,
+        }}
+      />
+      <Container
         maxWidth="lg" 
         sx={{ 
           position: 'relative', 

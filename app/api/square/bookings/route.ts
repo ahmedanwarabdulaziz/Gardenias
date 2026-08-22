@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSquareClient, serializeSquareData } from '@/lib/square';
+import { getSquareClient, serializeSquareData, extractSquareError } from '@/lib/square';
+import { randomUUID } from 'crypto';
+import { createClient } from '@/lib/supabase/server';
 
 export async function POST(request: NextRequest) {
   try {
@@ -15,7 +17,7 @@ export async function POST(request: NextRequest) {
       customerEmail,
       customerPhone,
       customerNote,
-      customerId: existingCustomerId,
+      customerId: clientSuppliedCustomerId,
     } = body;
 
     if (!locationId || !startAt || !teamMemberId || !serviceVariationId) {
@@ -26,12 +28,29 @@ export async function POST(request: NextRequest) {
     }
 
     const client = getSquareClient();
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
 
-    // First, create or find the customer
-    let customerId: string | undefined = existingCustomerId || undefined;
+    let customerId: string | undefined;
+
+    if (user) {
+      // Logged-in booking: the customer id comes from the verified session's
+      // profile, never from the request body — a client-supplied customerId
+      // could otherwise be spoofed to attach a booking to someone else's
+      // Square customer record.
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('square_customer_id')
+        .eq('id', user.id)
+        .single();
+      customerId = profile?.square_customer_id || undefined;
+    } else {
+      // Guest booking: trust the customerId returned by the earlier
+      // save-card step for this same request flow.
+      customerId = clientSuppliedCustomerId || undefined;
+    }
 
     if (!customerId && (customerEmail || customerPhone)) {
-      // Search for existing customer by email
       if (customerEmail) {
         const searchResponse = await client.customers.search({
           query: {
@@ -48,21 +67,29 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      // Create customer if not found
       if (!customerId) {
         const createCustomerResponse = await client.customers.create({
           givenName: customerFirstName || undefined,
           familyName: customerLastName || undefined,
           emailAddress: customerEmail || undefined,
           phoneNumber: customerPhone || undefined,
+          idempotencyKey: randomUUID(),
         });
-
         customerId = createCustomerResponse.customer?.id;
+      }
+
+      if (user && customerId) {
+        await supabase
+          .from('profiles')
+          .update({ square_customer_id: customerId })
+          .eq('id', user.id)
+          .is('square_customer_id', null);
       }
     }
 
     // Create the booking
     const bookingRequest: Record<string, unknown> = {
+      idempotencyKey: randomUUID(),
       booking: {
         locationId,
         startAt,
@@ -72,8 +99,8 @@ export async function POST(request: NextRequest) {
           {
             teamMemberId,
             serviceVariationId,
-            serviceVariationVersion: serviceVariationVersion 
-              ? BigInt(serviceVariationVersion) 
+            serviceVariationVersion: serviceVariationVersion
+              ? BigInt(serviceVariationVersion)
               : undefined,
           },
         ],
@@ -90,12 +117,7 @@ export async function POST(request: NextRequest) {
     });
   } catch (error: unknown) {
     console.error('Error creating booking:', error);
-    
-    const errorMessage = error instanceof Error ? error.message : 'Failed to create booking';
-    
-    return NextResponse.json(
-      { error: errorMessage },
-      { status: 500 }
-    );
+    const { message, status } = extractSquareError(error, 'Failed to create booking');
+    return NextResponse.json({ error: message }, { status });
   }
 }

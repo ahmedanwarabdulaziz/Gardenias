@@ -1,5 +1,14 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getSquareClient, serializeSquareData } from '@/lib/square';
+﻿import { NextRequest, NextResponse } from 'next/server';
+import { getSquareClient, serializeSquareData, extractSquareError } from '@/lib/square';
+
+function toFutureIsoString(dateInput: string, now: Date): string {
+  const parsed = new Date(dateInput);
+  if (Number.isNaN(parsed.getTime())) {
+    throw new Error('Invalid date provided to availability search');
+  }
+
+  return parsed < now ? now.toISOString() : parsed.toISOString();
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -9,20 +18,36 @@ export async function POST(request: NextRequest) {
     if (!serviceVariationId || !locationId || !startDate || !endDate) {
       return NextResponse.json(
         { error: 'Missing required fields: serviceVariationId, locationId, startDate, endDate' },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
+    const now = new Date();
+    const requestedEndDate = new Date(endDate);
+
+    if (Number.isNaN(requestedEndDate.getTime())) {
+      return NextResponse.json({ error: 'Invalid endDate provided' }, { status: 400 });
+    }
+
+    // Square rejects availability searches that start in the past.
+    if (requestedEndDate <= now) {
+      return NextResponse.json({ availabilities: [] });
+    }
+
+    const safeStartDate = toFutureIsoString(startDate, now);
+    const safeEndDate = requestedEndDate.toISOString();
+
     const client = getSquareClient();
 
-    // Build the segment filter
     interface SegmentFilter {
       serviceVariationId: string;
       teamMemberIdFilter?: { any: string[] };
     }
+
     const segmentFilter: SegmentFilter = {
       serviceVariationId,
     };
+
     if (teamMemberId) {
       segmentFilter.teamMemberIdFilter = {
         any: [teamMemberId],
@@ -33,8 +58,8 @@ export async function POST(request: NextRequest) {
       query: {
         filter: {
           startAtRange: {
-            startAt: startDate,
-            endAt: endDate,
+            startAt: safeStartDate,
+            endAt: safeEndDate,
           },
           locationId,
           segmentFilters: [segmentFilter],
@@ -46,19 +71,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ availabilities });
   } catch (error: unknown) {
-    // Log full details to help debug Square API issues
-    const errObj = error as Record<string, unknown>;
-    console.error('Error searching availability:', {
-      message: errObj?.message || error,
-      statusCode: errObj?.statusCode,
-      body: errObj?.body,
-      errors: errObj?.errors,
-    });
-    
-    const errorMessage = error instanceof Error ? error.message : 'Failed to search availability';
-    return NextResponse.json(
-      { error: errorMessage },
-      { status: 500 }
-    );
+    console.error('Error searching availability:', error);
+    const { message, status } = extractSquareError(error, 'Failed to search availability');
+    return NextResponse.json({ error: message }, { status });
   }
 }

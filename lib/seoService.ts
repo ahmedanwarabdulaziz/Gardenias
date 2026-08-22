@@ -1,119 +1,126 @@
-import {
-  doc,
-  getDoc,
-  setDoc,
-  serverTimestamp,
-} from 'firebase/firestore';
-import { db } from './firebase';
-import AuthService from './auth';
+import { createClient } from './supabase/client';
 import { SITE_CONFIG } from './seo/config';
 
 export interface SEOSettings {
-  // Global SEO Settings
   siteName: string;
   siteDescription: string;
   siteKeywords: string[];
   defaultOgImage: string;
-  
-  // Social Media URLs
+
   facebookUrl?: string;
   twitterUrl?: string;
   instagramUrl?: string;
   linkedinUrl?: string;
-  
-  // Verification Codes
+
   googleVerification?: string;
   bingVerification?: string;
   yandexVerification?: string;
-  
-  // Business Info (can override config)
+
   businessHours?: {
     dayOfWeek: string[];
     opens: string;
     closes: string;
   };
-  
-  // Analytics
+
   googleAnalyticsId?: string;
   googleTagManagerId?: string;
   facebookPixelId?: string;
-  
-  // Updated timestamp
+
   updatedAt: Date;
 }
 
-export class SEOService {
-  private static readonly COLLECTION_NAME = 'seoSettings';
-  private static readonly DOCUMENT_ID = 'global';
-
-  // Ensure authentication
-  private static async ensureAuth(): Promise<void> {
-    const isAuthenticated = AuthService.hasAdminAccess();
-    if (!isAuthenticated) {
-      throw new Error('Admin authentication required');
-    }
-    console.log('Admin authentication verified for SEO settings');
-  }
-
-  // Get SEO settings
-  static async getSEOSettings(): Promise<SEOSettings> {
-    try {
-      const seoRef = doc(db, this.COLLECTION_NAME, this.DOCUMENT_ID);
-      const seoSnap = await getDoc(seoRef);
-
-      if (seoSnap.exists()) {
-        const data = seoSnap.data();
-        return {
-          ...data,
-          updatedAt: data.updatedAt?.toDate() || new Date(),
-        } as SEOSettings;
-      }
-
-      // Return defaults if no settings exist
-      return {
-        siteName: SITE_CONFIG.name,
-        siteDescription: SITE_CONFIG.defaultDescription,
-        siteKeywords: [...SITE_CONFIG.defaultKeywords],
-        defaultOgImage: SITE_CONFIG.defaultImage || `${SITE_CONFIG.baseUrl}/images/logoo.png`,
-        updatedAt: new Date(),
-      };
-    } catch (error) {
-      console.error('Error fetching SEO settings:', error);
-      // Return defaults on error
-      return {
-        siteName: SITE_CONFIG.name,
-        siteDescription: SITE_CONFIG.defaultDescription,
-        siteKeywords: [...SITE_CONFIG.defaultKeywords],
-        defaultOgImage: SITE_CONFIG.defaultImage || `${SITE_CONFIG.baseUrl}/images/logoo.png`,
-        updatedAt: new Date(),
-      };
-    }
-  }
-
-  // Update SEO settings
-  static async updateSEOSettings(settings: Partial<SEOSettings>): Promise<void> {
-    try {
-      await this.ensureAuth();
-
-      const seoRef = doc(db, this.COLLECTION_NAME, this.DOCUMENT_ID);
-      const currentSettings = await this.getSEOSettings();
-
-      await setDoc(
-        seoRef,
-        {
-          ...currentSettings,
-          ...settings,
-          updatedAt: serverTimestamp(),
-        },
-        { merge: true }
-      );
-
-      console.log('SEO settings updated successfully');
-    } catch (error) {
-      console.error('Error updating SEO settings:', error);
-      throw new Error('Failed to update SEO settings');
-    }
-  }
+interface SeoSettingsRow {
+  site_name: string | null;
+  site_description: string | null;
+  site_keywords: string[] | null;
+  default_og_image_url: string | null;
+  facebook_url: string | null;
+  twitter_url: string | null;
+  instagram_url: string | null;
+  linkedin_url: string | null;
+  google_verification: string | null;
+  bing_verification: string | null;
+  yandex_verification: string | null;
+  business_hours: SEOSettings['businessHours'] | null;
+  google_analytics_id: string | null;
+  google_tag_manager_id: string | null;
+  facebook_pixel_id: string | null;
+  updated_at: string;
 }
 
+function defaultSettings(): SEOSettings {
+  return {
+    siteName: SITE_CONFIG.name,
+    siteDescription: SITE_CONFIG.defaultDescription,
+    siteKeywords: [...SITE_CONFIG.defaultKeywords],
+    defaultOgImage: SITE_CONFIG.defaultImage || `${SITE_CONFIG.baseUrl}/images/logoo.png`,
+    updatedAt: new Date(),
+  };
+}
 
+function rowToSettings(row: SeoSettingsRow): SEOSettings {
+  return {
+    siteName: row.site_name || SITE_CONFIG.name,
+    siteDescription: row.site_description || SITE_CONFIG.defaultDescription,
+    siteKeywords: row.site_keywords?.length ? row.site_keywords : [...SITE_CONFIG.defaultKeywords],
+    defaultOgImage: row.default_og_image_url || SITE_CONFIG.defaultImage || `${SITE_CONFIG.baseUrl}/images/logoo.png`,
+    facebookUrl: row.facebook_url || undefined,
+    twitterUrl: row.twitter_url || undefined,
+    instagramUrl: row.instagram_url || undefined,
+    linkedinUrl: row.linkedin_url || undefined,
+    googleVerification: row.google_verification || undefined,
+    bingVerification: row.bing_verification || undefined,
+    yandexVerification: row.yandex_verification || undefined,
+    businessHours: row.business_hours || undefined,
+    googleAnalyticsId: row.google_analytics_id || undefined,
+    googleTagManagerId: row.google_tag_manager_id || undefined,
+    facebookPixelId: row.facebook_pixel_id || undefined,
+    updatedAt: new Date(row.updated_at),
+  };
+}
+
+export class SEOService {
+  private static readonly ROW_ID = 1;
+
+  static async getSEOSettings(): Promise<SEOSettings> {
+    try {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from('seo_settings')
+        .select('*')
+        .eq('id', this.ROW_ID)
+        .maybeSingle();
+
+      if (error || !data) {
+        return defaultSettings();
+      }
+      return rowToSettings(data as SeoSettingsRow);
+    } catch (error) {
+      console.error('Error fetching SEO settings:', error);
+      return defaultSettings();
+    }
+  }
+
+  static async updateSEOSettings(settings: Partial<SEOSettings>): Promise<void> {
+    const update: Record<string, unknown> = { id: this.ROW_ID };
+    if (settings.siteName !== undefined) update.site_name = settings.siteName;
+    if (settings.siteDescription !== undefined) update.site_description = settings.siteDescription;
+    if (settings.siteKeywords !== undefined) update.site_keywords = settings.siteKeywords;
+    if (settings.defaultOgImage !== undefined) update.default_og_image_url = settings.defaultOgImage;
+    if (settings.facebookUrl !== undefined) update.facebook_url = settings.facebookUrl;
+    if (settings.twitterUrl !== undefined) update.twitter_url = settings.twitterUrl;
+    if (settings.instagramUrl !== undefined) update.instagram_url = settings.instagramUrl;
+    if (settings.linkedinUrl !== undefined) update.linkedin_url = settings.linkedinUrl;
+    if (settings.googleVerification !== undefined) update.google_verification = settings.googleVerification;
+    if (settings.bingVerification !== undefined) update.bing_verification = settings.bingVerification;
+    if (settings.yandexVerification !== undefined) update.yandex_verification = settings.yandexVerification;
+    if (settings.businessHours !== undefined) update.business_hours = settings.businessHours;
+    if (settings.googleAnalyticsId !== undefined) update.google_analytics_id = settings.googleAnalyticsId;
+    if (settings.googleTagManagerId !== undefined) update.google_tag_manager_id = settings.googleTagManagerId;
+    if (settings.facebookPixelId !== undefined) update.facebook_pixel_id = settings.facebookPixelId;
+
+    const supabase = createClient();
+    const { error } = await supabase.from('seo_settings').upsert(update);
+    if (error) throw new Error('Failed to update SEO settings');
+  }
+}

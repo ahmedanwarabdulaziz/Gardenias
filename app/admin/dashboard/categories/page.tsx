@@ -214,13 +214,11 @@ export default function CategoriesPage() {
     })
   );
 
-  // Load categories from Firebase
   useEffect(() => {
     const loadCategories = async () => {
       try {
         const categoriesData = await CategoryService.getCategories();
         setCategories(categoriesData);
-        console.log('Loaded categories from Firebase');
       } catch (error) {
         console.error('Error loading categories:', error);
         setSnackbar({
@@ -249,7 +247,6 @@ export default function CategoriesPage() {
 
       setCategories(newCategories);
 
-      // Update order in Firebase
       try {
         const categoryUpdates = newCategories.map((category, index) => ({
           id: category.id,
@@ -257,7 +254,6 @@ export default function CategoriesPage() {
         }));
 
         await CategoryService.updateCategoryOrder(categoryUpdates);
-        console.log('Category order updated in Firebase');
       } catch (error) {
         console.error('Error updating category order:', error);
         setSnackbar({

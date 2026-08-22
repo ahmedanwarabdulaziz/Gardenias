@@ -272,7 +272,7 @@ export default function StaffSection() {
                         fontFamily: '"Source Sans Pro", sans-serif',
                         fontSize: '0.75rem',
                         fontWeight: 600,
-                        color: '#999',
+                        color: '#767676',
                         textTransform: 'uppercase',
                         letterSpacing: '0.5px',
                         mb: 1,

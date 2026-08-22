@@ -195,7 +195,6 @@ export default function ServicesPage() {
     })
   );
 
-  // Load services, categories, and staff from Firebase
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -207,7 +206,6 @@ export default function ServicesPage() {
         setServices(servicesData);
         setCategories(categoriesData);
         setStaff(staffData);
-        console.log('Loaded services, categories, and staff from Firebase');
       } catch (error) {
         console.error('Error loading data:', error);
         setSnackbar({

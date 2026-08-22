@@ -225,7 +225,7 @@ export default function SocialMediaPage() {
                         {item.url}
                       </Typography>
                     ) : (
-                      <Typography sx={{ color: '#999', fontStyle: 'italic' }}>
+                      <Typography sx={{ color: '#767676', fontStyle: 'italic' }}>
                         Not configured
                       </Typography>
                     )}
@@ -238,7 +238,7 @@ export default function SocialMediaPage() {
                         color="success"
                         disabled={!item.url}
                       />
-                      <Typography variant="caption" sx={{ color: item.isEnabled ? '#008d80' : '#999' }}>
+                      <Typography variant="caption" sx={{ color: item.isEnabled ? '#008d80' : '#767676' }}>
                         {item.isEnabled ? 'Visible' : 'Hidden'}
                       </Typography>
                     </Box>

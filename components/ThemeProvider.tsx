@@ -1,27 +1,29 @@
-'use client';
+﻿'use client';
 
-import { ThemeProvider as MuiThemeProvider } from '@mui/material/styles';
+import createCache from '@emotion/cache';
+import { CacheProvider } from '@emotion/react';
 import CssBaseline from '@mui/material/CssBaseline';
-import { createTheme } from '@mui/material/styles';
-import { useMemo } from 'react';
+import { ThemeProvider as MuiThemeProvider, createTheme } from '@mui/material/styles';
+import { useServerInsertedHTML } from 'next/navigation';
+import { useState } from 'react';
 
 // Healthcare system theme with brand colors (white and green #008d80)
 const theme = createTheme({
   palette: {
     primary: {
-      main: '#008d80', // Brand green
+      main: '#008d80',
       light: '#00a896',
       dark: '#006b5f',
       contrastText: '#ffffff',
     },
     secondary: {
-      main: '#ffffff', // White
+      main: '#ffffff',
       light: '#ffffff',
       dark: '#f5f5f5',
       contrastText: '#008d80',
     },
     background: {
-      default: '#ffffff', // White background
+      default: '#ffffff',
       paper: '#ffffff',
     },
     text: {
@@ -35,7 +37,6 @@ const theme = createTheme({
     },
   },
   typography: {
-    // Modern, clean fonts for healthcare
     fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
     h1: {
       fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
@@ -75,7 +76,6 @@ const theme = createTheme({
       fontSize: '1.125rem',
       lineHeight: 1.5,
     },
-    // Subheader font - Clean and modern
     subtitle1: {
       fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
       fontWeight: 500,
@@ -88,7 +88,6 @@ const theme = createTheme({
       fontSize: '1rem',
       lineHeight: 1.5,
     },
-    // Text font - Clean and readable
     body1: {
       fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
       fontWeight: 400,
@@ -118,7 +117,6 @@ const theme = createTheme({
           padding: '12px 24px',
           fontSize: '1rem',
         },
-        // Primary button - Green background, white text
         contained: {
           backgroundColor: '#008d80',
           color: '#ffffff',
@@ -126,7 +124,6 @@ const theme = createTheme({
             backgroundColor: '#006b5f',
           },
         },
-        // Secondary button - White background, green text
         outlined: {
           borderColor: '#008d80',
           color: '#008d80',
@@ -156,7 +153,6 @@ const theme = createTheme({
     MuiDialog: {
       styleOverrides: {
         root: {
-          // Fix aria-hidden focus issues
           '&[aria-hidden="true"] *:focus': {
             outline: '2px solid #008d80',
             outlineOffset: '2px',
@@ -177,18 +173,66 @@ const theme = createTheme({
   },
 });
 
+function createEmotionCache() {
+  const cache = createCache({ key: 'mui' });
+  cache.compat = true;
+
+  const prevInsert = cache.insert;
+  let inserted: string[] = [];
+
+  cache.insert = (...args) => {
+    const serialized = args[1];
+
+    if (cache.inserted[serialized.name] === undefined) {
+      inserted.push(serialized.name);
+    }
+
+    return prevInsert(...args);
+  };
+
+  const flush = () => {
+    const previouslyInserted = inserted;
+    inserted = [];
+    return previouslyInserted;
+  };
+
+  return { cache, flush };
+}
+
 export default function ThemeProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  // Memoize theme to prevent unnecessary re-renders
-  const memoizedTheme = useMemo(() => theme, []);
-  
+  const [{ cache, flush }] = useState(() => createEmotionCache());
+
+  useServerInsertedHTML(() => {
+    const names = flush();
+
+    if (names.length === 0) {
+      return null;
+    }
+
+    let styles = '';
+
+    for (const name of names) {
+      styles += cache.inserted[name];
+    }
+
+    return (
+      <style
+        data-emotion={`${cache.key} ${names.join(' ')}`}
+        dangerouslySetInnerHTML={{ __html: styles }}
+      />
+    );
+  });
+
   return (
-    <MuiThemeProvider theme={memoizedTheme}>
-      <CssBaseline />
-      {children}
-    </MuiThemeProvider>
+    <CacheProvider value={cache}>
+      <MuiThemeProvider theme={theme}>
+        <CssBaseline />
+        {children}
+      </MuiThemeProvider>
+    </CacheProvider>
   );
 }

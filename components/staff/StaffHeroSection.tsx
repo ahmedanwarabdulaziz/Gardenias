@@ -2,6 +2,7 @@
 
 import { Box, Container, Typography, Chip, Breadcrumbs, Link, Button } from '@mui/material';
 import { House, CaretRight, Calendar } from 'phosphor-react';
+import Image from 'next/image';
 
 interface StaffHeroSectionProps {
   name: string;
@@ -32,12 +33,7 @@ export default function StaffHeroSection({
       sx={{
         position: 'relative',
         minHeight: { xs: '500px', md: '600px' },
-        backgroundImage: heroImage
-          ? `url(${heroImage})`
-          : 'linear-gradient(135deg, #008d80 0%, #007067 100%)',
-        backgroundSize: 'cover',
-        backgroundPosition: { xs: '77% center', sm: '77% center', md: 'center' },
-        backgroundRepeat: 'no-repeat',
+        background: heroImage ? undefined : 'linear-gradient(135deg, #008d80 0%, #007067 100%)',
         display: 'flex',
         alignItems: 'stretch',
         overflow: 'hidden',
@@ -56,7 +52,22 @@ export default function StaffHeroSection({
         },
       }}
     >
-      <Container maxWidth="lg" sx={{ 
+      {heroImage && (
+        <Box
+          component={Image}
+          src={heroImage}
+          alt={name}
+          fill
+          priority
+          sizes="100vw"
+          sx={{
+            objectFit: 'cover',
+            objectPosition: { xs: '77% center', sm: '77% center', md: 'center' },
+            zIndex: 0,
+          }}
+        />
+      )}
+      <Container maxWidth="lg" sx={{
         position: 'relative', 
         zIndex: 2, 
         pt: { xs: 2, md: 8 }, 

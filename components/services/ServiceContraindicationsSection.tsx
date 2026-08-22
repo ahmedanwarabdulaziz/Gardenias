@@ -51,6 +51,7 @@ export default function ServiceContraindicationsSection({
               <CardContent sx={{ p: 4, position: 'relative', zIndex: 1 }}>
                 <Typography
                   variant="h4"
+                  component="h3"
                   sx={{
                     fontFamily: 'Playfair Display, serif',
                     color: '#ffffff',
@@ -132,6 +133,7 @@ export default function ServiceContraindicationsSection({
                 <CardContent sx={{ p: 4, position: 'relative', zIndex: 1 }}>
                   <Typography
                     variant="h4"
+                    component="h3"
                     sx={{
                       fontFamily: 'Playfair Display, serif',
                       color: '#ffffff',

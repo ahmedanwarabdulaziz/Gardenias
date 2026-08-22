@@ -19,9 +19,13 @@ export const SITE_CONFIG = {
     addressRegion: 'ON',
     postalCode: 'L9T 5B6',
     addressCountry: 'CA',
+    // From the clinic's own Square location record.
+    latitude: 43.500042,
+    longitude: -79.878555,
   },
+  priceRange: '$$',
   contact: {
-    phone: '+1(647) 328-65-63',
+    phone: '+1 (647) 328-6563',
     email: 'Info@gardenias-healthcare.net',
   },
   social: {
@@ -40,20 +44,28 @@ export const SITE_CONFIG = {
     type: 'MedicalBusiness',
   },
   defaultImage: 'https://www.gardenias-healthcare.net/images/logoo.png',
-  businessHours: {
-    // Can be updated via admin
-    '@type': 'OpeningHoursSpecification',
-    dayOfWeek: [
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday',
-    ],
-    opens: '09:00',
-    closes: '18:00',
-  },
+  // Matches the hours actually posted in the footer/contact page (and
+  // Square's own location record) — keep these three in sync.
+  businessHours: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: '09:00',
+      closes: '22:00',
+    },
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Saturday'],
+      opens: '09:00',
+      closes: '17:00',
+    },
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Sunday'],
+      opens: '09:00',
+      closes: '20:00',
+    },
+  ],
 } as const;
 
 export type SiteConfig = typeof SITE_CONFIG;

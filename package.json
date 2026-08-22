@@ -9,30 +9,31 @@
     "build:clean": "node scripts/clear-cache.js && next build --turbopack",
     "start": "next start",
     "lint": "eslint",
-    "clear-cache": "node scripts/clear-cache.js"
+    "clear-cache": "node scripts/clear-cache.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1116.0",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@hookform/resolvers": "^5.2.2",
     "@mui/icons-material": "^7.3.4",
     "@mui/material": "^7.3.4",
+    "@supabase/ssr": "^0.12.4",
+    "@supabase/supabase-js": "^2.112.3",
     "critters": "^0.0.23",
-    "firebase": "^12.3.0",
-    "firebase-admin": "^13.7.0",
     "next": "^16.2.1",
     "phosphor-react": "^1.4.1",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-dropzone": "^14.3.8",
-    "react-hook-form": "^7.64.0",
-    "react-square-web-payments-sdk": "^3.3.0",
     "recharts": "^3.8.1",
-    "square": "^44.0.1",
-    "zod": "^4.1.12"
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.3",
+    "square": "^44.0.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
@@ -43,6 +44,7 @@
     "eslint": "^9",
     "eslint-config-next": "^16.2.1",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.11"
   }
 }

@@ -1,17 +1,5 @@
-import {
-  collection,
-  doc,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  getDocs,
-  query,
-  orderBy,
-  serverTimestamp,
-  where,
-} from 'firebase/firestore';
-import { db } from './firebase';
-import AuthService from './auth';
+import { createClient } from './supabase/client';
+import { uploadImageDataUrl } from './uploadImage';
 
 export interface Service {
   id: string;
@@ -21,35 +9,35 @@ export interface Service {
   fullDescription: string;
   categoryId: string;
   isActive: boolean;
-  
+
   // Session & Pricing
   sessionDurations: { duration: number; price: number }[];
   taxType: 'non-taxable' | 'taxable';
   bufferTime?: number;
   packageOptions?: { title: string; sessions: number; price: number }[];
   specialOffer?: string;
-  
+
   // Audience & Treatment Details
   whoItsFor: string[];
   commonConditions: string[];
   expectedBenefits: string[];
   contraindications: string[];
   whenToSeeDoctor?: string;
-  
+
   // Session Experience
   firstVisitOverview: string;
   whatToWear: string[];
   aftercareAdvice: string[];
-  
+
   // Visuals & Media
-  heroImage?: string; // Base64 data URL
-  galleryImages?: string[]; // Base64 data URLs
-  icon?: string; // Base64 data URL
+  heroImage?: string; // URL
+  galleryImages?: string[]; // URLs
+  icon?: string; // URL
   videoLink?: string;
-  
+
   // Staff & Availability
   practitioners: string[]; // Staff IDs
-  
+
   // Booking & Integration
   bookingLink?: string;
   preBookingNote?: string;
@@ -66,33 +54,140 @@ export interface Service {
       currency: string;
     }>;
   };
-  
+
   // SEO & Meta
   seoTitle?: string;
   seoDescription?: string;
   keywords?: string[];
   slug: string;
-  
+
   // Internal & Compliance
   insuranceCoverage: boolean;
   insuranceNotes?: string;
   directBilling: boolean;
   cancellationPolicy?: string;
   internalNotes?: string;
-  
+
   // Display & Ordering
   displayOrder: number;
-  
+
   // Auto fields
   createdAt: Date;
   updatedAt: Date;
   createdBy: string;
 }
 
-export class ServiceService {
-  private static readonly COLLECTION_NAME = 'services';
+interface ServiceRow {
+  id: string;
+  name: string;
+  short_description: string | null;
+  full_description: string | null;
+  category_id: string | null;
+  is_active: boolean;
+  session_durations: Service['sessionDurations'];
+  tax_type: Service['taxType'] | null;
+  buffer_time: number | null;
+  package_options: Service['packageOptions'] | null;
+  special_offer: string | null;
+  who_its_for: string[] | null;
+  common_conditions: string[] | null;
+  expected_benefits: string[] | null;
+  contraindications: string[] | null;
+  when_to_see_doctor: string | null;
+  first_visit_overview: string | null;
+  what_to_wear: string[] | null;
+  aftercare_advice: string[] | null;
+  hero_image_url: string | null;
+  gallery_image_urls: string[] | null;
+  icon_url: string | null;
+  video_link: string | null;
+  booking_link: string | null;
+  pre_booking_note: string | null;
+  post_booking_instructions: string | null;
+  square_item_id: string | null;
+  square_item_name: string | null;
+  square_variations: NonNullable<Service['squareMapping']>['variations'] | null;
+  seo_title: string | null;
+  seo_description: string | null;
+  keywords: string[] | null;
+  slug: string;
+  insurance_coverage: boolean;
+  insurance_notes: string | null;
+  direct_billing: boolean;
+  cancellation_policy: string | null;
+  internal_notes: string | null;
+  display_order: number;
+  created_at: string;
+  updated_at: string;
+  created_by: string | null;
+  service_staff?: { staff_id: string }[];
+}
 
-  // Compress image to reduce size
+function rowToService(row: ServiceRow): Service {
+  return {
+    id: row.id,
+    name: row.name,
+    shortDescription: row.short_description || '',
+    fullDescription: row.full_description || '',
+    categoryId: row.category_id || '',
+    isActive: row.is_active,
+    sessionDurations: row.session_durations || [],
+    taxType: row.tax_type || 'non-taxable',
+    bufferTime: row.buffer_time ?? undefined,
+    packageOptions: row.package_options || undefined,
+    specialOffer: row.special_offer || undefined,
+    whoItsFor: row.who_its_for || [],
+    commonConditions: row.common_conditions || [],
+    expectedBenefits: row.expected_benefits || [],
+    contraindications: row.contraindications || [],
+    whenToSeeDoctor: row.when_to_see_doctor || undefined,
+    firstVisitOverview: row.first_visit_overview || '',
+    whatToWear: row.what_to_wear || [],
+    aftercareAdvice: row.aftercare_advice || [],
+    heroImage: row.hero_image_url || undefined,
+    galleryImages: row.gallery_image_urls || [],
+    icon: row.icon_url || undefined,
+    videoLink: row.video_link || undefined,
+    practitioners: row.service_staff?.map((s) => s.staff_id) || [],
+    bookingLink: row.booking_link || undefined,
+    preBookingNote: row.pre_booking_note || undefined,
+    postBookingInstructions: row.post_booking_instructions || undefined,
+    squareMapping: row.square_item_id
+      ? {
+          squareItemId: row.square_item_id,
+          squareItemName: row.square_item_name || '',
+          variations: row.square_variations || [],
+        }
+      : undefined,
+    seoTitle: row.seo_title || undefined,
+    seoDescription: row.seo_description || undefined,
+    keywords: row.keywords || undefined,
+    slug: row.slug,
+    insuranceCoverage: row.insurance_coverage,
+    insuranceNotes: row.insurance_notes || undefined,
+    directBilling: row.direct_billing,
+    cancellationPolicy: row.cancellation_policy || undefined,
+    internalNotes: row.internal_notes || undefined,
+    displayOrder: row.display_order,
+    createdAt: new Date(row.created_at),
+    updatedAt: new Date(row.updated_at),
+    createdBy: row.created_by || '',
+  };
+}
+
+export class ServiceService {
+  private static readonly TABLE_NAME = 'services';
+  private static readonly SELECT_WITH_STAFF = '*, service_staff(staff_id)';
+
+  private static async ensureAuth(): Promise<string> {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      throw new Error('Admin authentication required');
+    }
+    return user.id;
+  }
+
   private static async compressImage(dataUrl: string, maxWidth: number = 800, quality: number = 0.6): Promise<string> {
     return new Promise((resolve, reject) => {
       const img = new Image();
@@ -100,311 +195,206 @@ export class ServiceService {
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
 
-        // Calculate dimensions maintaining aspect ratio
         const ratio = Math.min(maxWidth / img.width, maxWidth / img.height);
         canvas.width = img.width * ratio;
         canvas.height = img.height * ratio;
 
         ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
-        
-        // Use more aggressive compression
-        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
-        
-        // If still too large, reduce quality further
-        if (compressedDataUrl.length > 1000000) { // 1MB limit for maximum quality
-          const furtherCompressed = canvas.toDataURL('image/jpeg', 0.75);
-          resolve(furtherCompressed);
-        } else {
-          resolve(compressedDataUrl);
-        }
+        resolve(canvas.toDataURL('image/jpeg', quality));
       };
       img.onerror = () => reject(new Error('Failed to load image'));
       img.src = dataUrl;
     });
   }
 
-  // Check if document size is within Firestore limits
-  private static checkDocumentSize(data: unknown): boolean {
-    const jsonString = JSON.stringify(data);
-    const sizeInBytes = new Blob([jsonString]).size;
-    const maxSize = 1048487; // Firestore limit
-    
-    console.log(`Document size: ${sizeInBytes} bytes (${(sizeInBytes / 1024 / 1024).toFixed(2)} MB)`);
-    
-    if (sizeInBytes > maxSize) {
-      console.warn(`Document size exceeds Firestore limit: ${sizeInBytes} > ${maxSize}`);
-      return false;
-    }
-    
-    return true;
-  }
-
-  // Ensure authentication - Check admin authentication
-  private static async ensureAuth(): Promise<void> {
-    const isAuthenticated = AuthService.hasAdminAccess();
-    if (!isAuthenticated) {
-      throw new Error('Admin authentication required');
-    }
-  }
-
-  // Generate a URL-friendly slug from a string
   private static generateSlug(name: string): string {
     return name
       .toLowerCase()
-      .replace(/[^a-z0-9\s-]/g, '') // Remove non-alphanumeric characters
-      .replace(/\s+/g, '-') // Replace spaces with hyphens
-      .replace(/-+/g, '-') // Replace multiple hyphens with a single hyphen
+      .replace(/[^a-z0-9\s-]/g, '')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-')
       .trim();
   }
 
-  // Get all services
+  private static async processImages(data: Partial<Service>): Promise<{ id: string } & Partial<Service>> {
+    const id = data.id || crypto.randomUUID();
+    const processed: Partial<Service> = { ...data };
+
+    if (data.heroImage?.startsWith('data:')) {
+      const compressed = await this.compressImage(data.heroImage, 1920, 0.9);
+      processed.heroImage = await uploadImageDataUrl(compressed, 'services', id, 'hero-image');
+    }
+    if (data.icon?.startsWith('data:')) {
+      const compressed = await this.compressImage(data.icon, 600, 0.6);
+      processed.icon = await uploadImageDataUrl(compressed, 'services', id, 'icon');
+    }
+    if (data.galleryImages && data.galleryImages.length > 0) {
+      processed.galleryImages = await Promise.all(
+        data.galleryImages.map(async (image, index) => {
+          if (!image.startsWith('data:')) return image;
+          const compressed = await this.compressImage(image, 800, 0.6);
+          return uploadImageDataUrl(compressed, 'services', id, `gallery-${index}`);
+        })
+      );
+    }
+
+    return { ...processed, id };
+  }
+
+  private static toRow(processed: Partial<Service>): Record<string, unknown> {
+    const row: Record<string, unknown> = {};
+    if (processed.name !== undefined) row.name = processed.name;
+    if (processed.shortDescription !== undefined) row.short_description = processed.shortDescription;
+    if (processed.fullDescription !== undefined) row.full_description = processed.fullDescription;
+    if (processed.categoryId !== undefined) row.category_id = processed.categoryId;
+    if (processed.isActive !== undefined) row.is_active = processed.isActive;
+    if (processed.sessionDurations !== undefined) row.session_durations = processed.sessionDurations;
+    if (processed.taxType !== undefined) row.tax_type = processed.taxType;
+    if (processed.bufferTime !== undefined) row.buffer_time = processed.bufferTime;
+    if (processed.packageOptions !== undefined) row.package_options = processed.packageOptions;
+    if (processed.specialOffer !== undefined) row.special_offer = processed.specialOffer;
+    if (processed.whoItsFor !== undefined) row.who_its_for = processed.whoItsFor;
+    if (processed.commonConditions !== undefined) row.common_conditions = processed.commonConditions;
+    if (processed.expectedBenefits !== undefined) row.expected_benefits = processed.expectedBenefits;
+    if (processed.contraindications !== undefined) row.contraindications = processed.contraindications;
+    if (processed.whenToSeeDoctor !== undefined) row.when_to_see_doctor = processed.whenToSeeDoctor;
+    if (processed.firstVisitOverview !== undefined) row.first_visit_overview = processed.firstVisitOverview;
+    if (processed.whatToWear !== undefined) row.what_to_wear = processed.whatToWear;
+    if (processed.aftercareAdvice !== undefined) row.aftercare_advice = processed.aftercareAdvice;
+    if (processed.heroImage !== undefined) row.hero_image_url = processed.heroImage;
+    if (processed.galleryImages !== undefined) row.gallery_image_urls = processed.galleryImages;
+    if (processed.icon !== undefined) row.icon_url = processed.icon;
+    if (processed.videoLink !== undefined) row.video_link = processed.videoLink;
+    if (processed.bookingLink !== undefined) row.booking_link = processed.bookingLink;
+    if (processed.preBookingNote !== undefined) row.pre_booking_note = processed.preBookingNote;
+    if (processed.postBookingInstructions !== undefined) row.post_booking_instructions = processed.postBookingInstructions;
+    if (processed.squareMapping !== undefined) {
+      row.square_item_id = processed.squareMapping?.squareItemId ?? null;
+      row.square_item_name = processed.squareMapping?.squareItemName ?? null;
+      row.square_variations = processed.squareMapping?.variations ?? null;
+    }
+    if (processed.seoTitle !== undefined) row.seo_title = processed.seoTitle;
+    if (processed.seoDescription !== undefined) row.seo_description = processed.seoDescription;
+    if (processed.keywords !== undefined) row.keywords = processed.keywords;
+    if (processed.slug !== undefined) row.slug = processed.slug;
+    if (processed.insuranceCoverage !== undefined) row.insurance_coverage = processed.insuranceCoverage;
+    if (processed.insuranceNotes !== undefined) row.insurance_notes = processed.insuranceNotes;
+    if (processed.directBilling !== undefined) row.direct_billing = processed.directBilling;
+    if (processed.cancellationPolicy !== undefined) row.cancellation_policy = processed.cancellationPolicy;
+    if (processed.internalNotes !== undefined) row.internal_notes = processed.internalNotes;
+    if (processed.displayOrder !== undefined) row.display_order = processed.displayOrder;
+    return row;
+  }
+
+  private static async syncPractitioners(serviceId: string, staffIds: string[]): Promise<void> {
+    const supabase = createClient();
+    await supabase.from('service_staff').delete().eq('service_id', serviceId);
+    if (staffIds.length > 0) {
+      const { error } = await supabase
+        .from('service_staff')
+        .insert(staffIds.map((staffId) => ({ service_id: serviceId, staff_id: staffId })));
+      if (error) throw error;
+    }
+  }
+
   static async getServices(): Promise<Service[]> {
-    try {
-      await this.ensureAuth();
-      const servicesRef = collection(db, this.COLLECTION_NAME);
-      const q = query(servicesRef, orderBy('displayOrder', 'asc'));
-      const querySnapshot = await getDocs(q);
+    await this.ensureAuth();
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from(this.TABLE_NAME)
+      .select(this.SELECT_WITH_STAFF)
+      .order('display_order', { ascending: true });
 
-      return querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data(),
-        displayOrder: doc.data().displayOrder ?? 0,
-        createdAt: doc.data().createdAt?.toDate() || new Date(),
-        updatedAt: doc.data().updatedAt?.toDate() || new Date(),
-      })) as Service[];
-    } catch (error) {
-      console.error('Error fetching services:', error);
-      throw error;
-    }
+    if (error) throw error;
+    return (data as unknown as ServiceRow[]).map(rowToService);
   }
 
-  // Get a single service by ID
   static async getService(id: string): Promise<Service | null> {
-    try {
-      await this.ensureAuth();
-      const docSnap = await getDocs(query(collection(db, this.COLLECTION_NAME), where('id', '==', id)));
-      if (!docSnap.empty) {
-        const data = docSnap.docs[0].data();
-        return {
-          id: docSnap.docs[0].id,
-          ...data,
-          createdAt: data.createdAt?.toDate() || new Date(),
-          updatedAt: data.updatedAt?.toDate() || new Date(),
-        } as Service;
-      }
-      return null;
-    } catch (error) {
-      console.error('Error fetching service:', error);
-      throw error;
-    }
+    await this.ensureAuth();
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from(this.TABLE_NAME)
+      .select(this.SELECT_WITH_STAFF)
+      .eq('id', id)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data ? rowToService(data as unknown as ServiceRow) : null;
   }
 
-  // Get a single service by slug
   static async getServiceBySlug(slug: string): Promise<Service | null> {
-    try {
-      const servicesRef = collection(db, this.COLLECTION_NAME);
-      const q = query(servicesRef, where('slug', '==', slug));
-      const querySnapshot = await getDocs(q);
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from(this.TABLE_NAME)
+      .select(this.SELECT_WITH_STAFF)
+      .eq('slug', slug)
+      .maybeSingle();
 
-      if (!querySnapshot.empty) {
-        const data = querySnapshot.docs[0].data();
-        return {
-          id: querySnapshot.docs[0].id,
-          ...data,
-          createdAt: data.createdAt?.toDate() || new Date(),
-          updatedAt: data.updatedAt?.toDate() || new Date(),
-        } as Service;
-      }
-      return null;
-    } catch (error) {
-      console.error('Error fetching service by slug:', error);
-      throw error;
-    }
+    if (error) throw error;
+    return data ? rowToService(data as unknown as ServiceRow) : null;
   }
 
-  // Add new service
   static async addService(serviceData: Omit<Service, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
-    console.log('ServiceService.addService called with:', serviceData);
-    try {
-      await this.ensureAuth();
-      console.log('Authentication successful');
+    const userId = await this.ensureAuth();
 
-      const processedServiceData = { ...serviceData };
+    const { id, ...processed } = await this.processImages(serviceData);
+    processed.slug = this.generateSlug(serviceData.name);
 
-      // Handle image compression
-      if (processedServiceData.heroImage && processedServiceData.heroImage.startsWith('data:')) {
-        try {
-          const compressedHero = await this.compressImage(processedServiceData.heroImage, 1920, 0.9);
-          processedServiceData.heroImage = compressedHero;
-        } catch (imageError) {
-          console.error('Hero image compression failed, using original or removing:', imageError);
-          processedServiceData.heroImage = '';
-        }
-      }
+    const supabase = createClient();
 
-      if (processedServiceData.icon && processedServiceData.icon.startsWith('data:')) {
-        try {
-          const compressedIcon = await this.compressImage(processedServiceData.icon, 600, 0.6);
-          processedServiceData.icon = compressedIcon;
-        } catch (imageError) {
-          console.error('Icon compression failed, using original or removing:', imageError);
-          processedServiceData.icon = '';
-        }
-      }
-
-      // Compress gallery images
-      if (processedServiceData.galleryImages && processedServiceData.galleryImages.length > 0) {
-        const compressedGallery = [];
-        for (const image of processedServiceData.galleryImages) {
-          if (image.startsWith('data:')) {
-            try {
-              const compressed = await this.compressImage(image, 800, 0.6);
-              compressedGallery.push(compressed);
-            } catch (imageError) {
-              console.error('Gallery image compression failed:', imageError);
-              compressedGallery.push(image);
-            }
-          } else {
-            compressedGallery.push(image);
-          }
-        }
-        processedServiceData.galleryImages = compressedGallery;
-      }
-
-      // Check document size before saving
-      if (!this.checkDocumentSize(processedServiceData)) {
-        throw new Error('Service data is too large for Firestore. Please reduce image sizes or remove some images.');
-      }
-
-      // Always generate slug from name to ensure it's up to date
-      processedServiceData.slug = this.generateSlug(processedServiceData.name);
-
-      // Set displayOrder if not provided (add to end of list)
-      if (processedServiceData.displayOrder === undefined) {
-        const servicesRef = collection(db, this.COLLECTION_NAME);
-        const querySnapshot = await getDocs(servicesRef);
-        processedServiceData.displayOrder = querySnapshot.size;
-      }
-
-      const servicesRef = collection(db, this.COLLECTION_NAME);
-      console.log('Adding to Firebase collection:', this.COLLECTION_NAME);
-      console.log('Data to add:', processedServiceData);
-
-      const docRef = await addDoc(servicesRef, {
-        ...processedServiceData,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-
-      console.log('Service added to Firebase with ID:', docRef.id);
-      return docRef.id;
-    } catch (error) {
-      console.error('Firebase error, using localStorage:', error);
-      const mockId = Date.now().toString();
-      console.log('Service added to localStorage with ID:', mockId);
-      return mockId;
+    if (processed.displayOrder === undefined) {
+      const { count } = await supabase.from(this.TABLE_NAME).select('id', { count: 'exact', head: true });
+      processed.displayOrder = count ?? 0;
     }
+
+    const row = this.toRow(processed);
+    row.id = id;
+    row.created_by = userId;
+
+    const { data, error } = await supabase.from(this.TABLE_NAME).insert(row).select('id').single();
+    if (error) throw error;
+
+    await this.syncPractitioners(data.id, serviceData.practitioners || []);
+    return data.id;
   }
 
-  // Update service
   static async updateService(id: string, serviceData: Partial<Omit<Service, 'id' | 'createdAt' | 'updatedAt'>>): Promise<void> {
-    try {
-      await this.ensureAuth();
+    await this.ensureAuth();
 
-      const processedServiceData = { ...serviceData };
+    const processed = await this.processImages({ ...serviceData, id });
+    if (processed.name) {
+      processed.slug = this.generateSlug(processed.name);
+    }
 
-      // Auto-generate slug from name if name is being updated
-      if (processedServiceData.name) {
-        processedServiceData.slug = this.generateSlug(processedServiceData.name);
-      }
+    const row = this.toRow(processed);
+    const supabase = createClient();
 
-      // Handle image compression if updated
-      if (processedServiceData.heroImage && processedServiceData.heroImage.startsWith('data:')) {
-        try {
-          const compressedHero = await this.compressImage(processedServiceData.heroImage, 1920, 0.9);
-          processedServiceData.heroImage = compressedHero;
-        } catch (imageError) {
-          console.error('Hero image compression failed, keeping existing:', imageError);
-          delete processedServiceData.heroImage; // Keep existing if compression fails
-        }
-      }
+    if (Object.keys(row).length > 0) {
+      const { error } = await supabase.from(this.TABLE_NAME).update(row).eq('id', id);
+      if (error) throw error;
+    }
 
-      if (processedServiceData.icon && processedServiceData.icon.startsWith('data:')) {
-        try {
-          const compressedIcon = await this.compressImage(processedServiceData.icon, 600, 0.6);
-          processedServiceData.icon = compressedIcon;
-        } catch (imageError) {
-          console.error('Icon compression failed, keeping existing:', imageError);
-          delete processedServiceData.icon; // Keep existing if compression fails
-        }
-      }
-
-      // Compress gallery images if updated
-      if (processedServiceData.galleryImages && processedServiceData.galleryImages.length > 0) {
-        const compressedGallery = [];
-        for (const image of processedServiceData.galleryImages) {
-          if (image.startsWith('data:')) {
-            try {
-              const compressed = await this.compressImage(image, 800, 0.6);
-              compressedGallery.push(compressed);
-            } catch (imageError) {
-              console.error('Gallery image compression failed:', imageError);
-              compressedGallery.push(image);
-            }
-          } else {
-            compressedGallery.push(image);
-          }
-        }
-        processedServiceData.galleryImages = compressedGallery;
-      }
-
-      // Check document size before saving
-      if (!this.checkDocumentSize(processedServiceData)) {
-        throw new Error('Service data is too large for Firestore. Please reduce image sizes or remove some images.');
-      }
-
-      const serviceRef = doc(db, this.COLLECTION_NAME, id);
-      await updateDoc(serviceRef, {
-        ...processedServiceData,
-        updatedAt: serverTimestamp(),
-      });
-    } catch (error) {
-      console.error('Error updating service:', error);
-      throw error;
+    if (serviceData.practitioners !== undefined) {
+      await this.syncPractitioners(id, serviceData.practitioners);
     }
   }
 
-  // Delete service
   static async deleteService(id: string): Promise<void> {
-    try {
-      await this.ensureAuth();
-      const serviceRef = doc(db, this.COLLECTION_NAME, id);
-      await deleteDoc(serviceRef);
-    } catch (error) {
-      console.error('Error deleting service:', error);
-      throw error;
-    }
+    await this.ensureAuth();
+    const supabase = createClient();
+    const { error } = await supabase.from(this.TABLE_NAME).delete().eq('id', id);
+    if (error) throw error;
   }
 
-  // Update display order for multiple services
   static async updateDisplayOrder(services: { id: string; displayOrder: number }[]): Promise<void> {
-    try {
-      await this.ensureAuth();
-      
-      // Update all services in parallel
-      const updatePromises = services.map(({ id, displayOrder }) => {
-        const serviceRef = doc(db, this.COLLECTION_NAME, id);
-        return updateDoc(serviceRef, {
-          displayOrder,
-          updatedAt: serverTimestamp(),
-        });
-      });
-
-      await Promise.all(updatePromises);
-      console.log('Display order updated successfully');
-    } catch (error) {
-      console.error('Error updating display order:', error);
-      throw error;
-    }
+    await this.ensureAuth();
+    const supabase = createClient();
+    const results = await Promise.all(
+      services.map(({ id, displayOrder }) =>
+        supabase.from(this.TABLE_NAME).update({ display_order: displayOrder }).eq('id', id)
+      )
+    );
+    const failed = results.find((r) => r.error);
+    if (failed?.error) throw failed.error;
   }
 }

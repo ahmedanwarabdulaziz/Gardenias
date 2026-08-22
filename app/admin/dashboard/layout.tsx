@@ -30,7 +30,9 @@ import {
   Storefront as SquareIcon,
 } from '@mui/icons-material';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import ProtectedRoute from '@/components/admin/ProtectedRoute';
+import { createClient } from '@/lib/supabase/client';
 
 const drawerWidth = 240;
 
@@ -55,9 +57,17 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const router = useRouter();
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
+  };
+
+  const handleLogout = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push('/admin');
+    router.refresh();
   };
 
   const drawer = (
@@ -79,7 +89,7 @@ export default function DashboardLayout({
         ))}
         <Divider sx={{ my: 1 }} />
         <ListItem disablePadding>
-          <ListItemButton component={Link} href="/">
+          <ListItemButton onClick={handleLogout}>
             <ListItemIcon>
               <LogoutIcon />
             </ListItemIcon>

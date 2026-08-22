@@ -3,6 +3,7 @@
 import { Box, Container, Typography } from '@mui/material';
 
 interface ServiceSessionExperienceProps {
+  serviceName?: string;
   firstVisitOverview: string;
   whatToWear: string[];
   aftercareAdvice: string[];
@@ -10,6 +11,7 @@ interface ServiceSessionExperienceProps {
 }
 
 export default function ServiceSessionExperience({
+  serviceName,
   firstVisitOverview,
   whatToWear,
   aftercareAdvice,
@@ -46,6 +48,7 @@ export default function ServiceSessionExperience({
             <Box sx={{ mb: 5 }}>
               <Typography
                 variant="h4"
+                component="h3"
                 sx={{
                   fontFamily: 'Playfair Display, serif',
                   color: '#008d80',
@@ -72,6 +75,7 @@ export default function ServiceSessionExperience({
             <Box sx={{ mb: 5 }}>
               <Typography
                 variant="h4"
+                component="h3"
                 sx={{
                   fontFamily: 'Playfair Display, serif',
                   color: '#008d80',
@@ -121,6 +125,7 @@ export default function ServiceSessionExperience({
             <Box>
               <Typography
                 variant="h4"
+                component="h3"
                 sx={{
                   fontFamily: 'Playfair Display, serif',
                   color: '#008d80',
@@ -185,7 +190,7 @@ export default function ServiceSessionExperience({
                 <Box
                   component="img"
                   src={image}
-                  alt="Session Experience"
+                  alt={serviceName ? `${serviceName} session experience` : 'Session experience'}
                   sx={{
                     width: '100%',
                     height: '100%',

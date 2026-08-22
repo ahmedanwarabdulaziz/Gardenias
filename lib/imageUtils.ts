@@ -91,15 +91,3 @@ export const formatFileSize = (bytes: number): string => {
   
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 };
-
-/**
- * Get Firestore document size limit information
- */
-export const getFirestoreLimits = () => {
-  return {
-    maxDocumentSize: 1048487, // 1MB
-    maxDocumentSizeMB: 1.0,
-    recommendedImageSize: 500000, // 500KB
-    recommendedImageSizeKB: 500
-  };
-};

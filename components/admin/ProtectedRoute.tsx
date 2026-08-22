@@ -1,32 +1,23 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { Box, CircularProgress, Typography } from '@mui/material';
-import AuthService from '@/lib/auth';
+import { createClient } from '@/lib/supabase/client';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
 }
 
+// Real access control happens in middleware.ts, which redirects
+// unauthenticated/non-admin requests before this component ever renders.
+// This just avoids a flash of dashboard content while the session loads.
 export default function ProtectedRoute({ children }: ProtectedRouteProps) {
   const [isLoading, setIsLoading] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const router = useRouter();
 
   useEffect(() => {
-    const checkAuth = () => {
-      const authenticated = AuthService.isAuthenticated();
-      setIsAuthenticated(authenticated);
-      setIsLoading(false);
-
-      if (!authenticated) {
-        router.push('/admin');
-      }
-    };
-
-    checkAuth();
-  }, [router]);
+    const supabase = createClient();
+    supabase.auth.getUser().finally(() => setIsLoading(false));
+  }, []);
 
   if (isLoading) {
     return (
@@ -46,10 +37,6 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
         </Typography>
       </Box>
     );
-  }
-
-  if (!isAuthenticated) {
-    return null; // Will redirect to login
   }
 
   return <>{children}</>;

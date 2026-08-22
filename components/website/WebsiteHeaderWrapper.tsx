@@ -1,12 +1,12 @@
 'use client';
 
 import WebsiteHeader from './WebsiteHeader';
-import { ServerCategory, ServerService, ServerStaffMember } from '@/lib/serverDataService';
+import { PublicCategoryData, PublicServiceData, PublicStaffData } from '@/lib/publicSiteData';
 
 interface WebsiteHeaderWrapperProps {
-  initialCategories: ServerCategory[];
-  initialServices: ServerService[];
-  initialStaff: ServerStaffMember[];
+  initialCategories: PublicCategoryData[];
+  initialServices: PublicServiceData[];
+  initialStaff: PublicStaffData[];
 }
 
 export default function WebsiteHeaderWrapper({

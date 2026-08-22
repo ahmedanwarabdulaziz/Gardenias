@@ -1,6 +1,7 @@
 'use client';
 
 import { Box, Container, Typography } from '@mui/material';
+import Image from 'next/image';
 
 interface ContactHeroSectionProps {
   title: string;
@@ -15,10 +16,6 @@ export default function ContactHeroSection({ title, subtitle, description, heroI
       sx={{
         position: 'relative',
         minHeight: { xs: '400px', md: '500px' },
-        backgroundImage: `url(${heroImage})`,
-        backgroundSize: 'cover',
-        backgroundPosition: '75% center',
-        backgroundRepeat: 'no-repeat',
         display: 'flex',
         alignItems: { xs: 'flex-end', md: 'center' },
         overflow: 'hidden',
@@ -37,6 +34,15 @@ export default function ContactHeroSection({ title, subtitle, description, heroI
         },
       }}
     >
+      <Box
+        component={Image}
+        src={heroImage}
+        alt={title}
+        fill
+        priority
+        sizes="100vw"
+        sx={{ objectFit: 'cover', objectPosition: '75% center', zIndex: 0 }}
+      />
       <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 2, py: { xs: 4, md: 8 }, pb: { xs: 6, md: 8 } }}>
         {/* Title */}
         <Typography

@@ -1,34 +1,49 @@
-import Script from 'next/script';
-import { generateMetadata as generateSEOMetadata } from '@/lib/seo/utils';
-import { generateBreadcrumbSchema } from '@/lib/seo/utils';
-import { SITE_CONFIG } from '@/lib/seo/config';
+﻿import Script from 'next/script';
 import AboutPageContent from '@/components/about/AboutPageContent';
+import { getPublicStaffSummaries } from '@/lib/publicSiteData';
+import { SITE_CONFIG } from '@/lib/seo/config';
+import {
+  generateBreadcrumbSchema,
+  generateMetadata as generateSEOMetadata,
+  getOrganizationSchema,
+} from '@/lib/seo/utils';
 
 export async function generateMetadata() {
   return generateSEOMetadata({
     title: 'About Us - Gardenias Healthcare Clinic',
-    description: 'Learn about Gardenias Healthcare Clinic in Milton, Ontario. Our mission is to help you achieve lasting wellness through personalized care, evidence-based therapies, and genuine human connection.',
-    keywords: ['about Gardenias Healthcare', 'healthcare clinic Milton', 'Milton healthcare', 'medical clinic Milton Ontario'],
+    description:
+      'Learn about Gardenias Healthcare Clinic in Milton, Ontario. Our mission is to help you achieve lasting wellness through personalized care, evidence-based therapies, and genuine human connection.',
+    keywords: [
+      'about Gardenias Healthcare',
+      'healthcare clinic Milton',
+      'Milton healthcare',
+      'medical clinic Milton Ontario',
+    ],
     url: 'https://www.gardenias-healthcare.net/about',
   });
 }
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const staff = await getPublicStaffSummaries();
   const breadcrumbSchema = generateBreadcrumbSchema([
     { name: 'Home', url: `${SITE_CONFIG.baseUrl}/` },
     { name: 'About Us', url: `${SITE_CONFIG.baseUrl}/about` },
   ]);
+  const organizationSchema = await getOrganizationSchema();
 
   return (
     <>
-      {/* Structured Data */}
+      <Script
+        id="organization-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+      />
       <Script
         id="breadcrumb-schema"
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      
-      <AboutPageContent />
+      <AboutPageContent initialStaff={staff} />
     </>
   );
 }
