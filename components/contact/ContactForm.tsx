@@ -3,13 +3,8 @@
 import { useState } from 'react';
 import { Box, TextField, Button, Alert, MenuItem, Select, FormControl, InputLabel, SelectChangeEvent } from '@mui/material';
 import { PaperPlaneTilt } from 'phosphor-react';
-
-const subjectOptions = [
-  'Appointment',
-  'General Inquiry',
-  'Insurance',
-  'Feedback',
-];
+import { SUBJECTS } from '@/lib/contact';
+import { SITE_CONFIG } from '@/lib/seo/config';
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -22,30 +17,28 @@ export default function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState(false);
 
+  const [sending, setSending] = useState(false);
+  const [website, setWebsite] = useState('');
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Here you would typically send the form data to your backend
-    // For now, we'll just simulate a successful submission
+    setSending(true);
+    setSubmitted(false);
+    setError(false);
     try {
-      console.log('Form submitted:', formData);
-      setSubmitted(true);
-      setError(false);
-      
-      // Reset form
-      setFormData({
-        name: '',
-        email: '',
-        phone: '',
-        subject: '',
-        message: '',
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...formData, website }),
       });
-      
-      // Hide success message after 5 seconds
-      setTimeout(() => setSubmitted(false), 5000);
+      if (!response.ok) throw new Error(String(response.status));
+      setSubmitted(true);
+      // Cleared only once it has really been sent, so nothing is retyped.
+      setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
     } catch {
       setError(true);
-      setSubmitted(false);
+    } finally {
+      setSending(false);
     }
   };
 
@@ -73,18 +66,6 @@ export default function ContactForm() {
         gap: 3,
       }}
     >
-      {submitted && (
-        <Alert severity="success" sx={{ mb: 2 }}>
-          Thank you for contacting us! We&apos;ll get back to you within one business day.
-        </Alert>
-      )}
-      
-      {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          Something went wrong. Please try again or call us directly.
-        </Alert>
-      )}
-
       <TextField
         fullWidth
         label="Your Name"
@@ -178,7 +159,7 @@ export default function ContactForm() {
           label="Subject"
           onChange={handleSelectChange}
         >
-          {subjectOptions.map((option) => (
+          {SUBJECTS.map((option) => (
             <MenuItem key={option} value={option}>
               {option}
             </MenuItem>
@@ -210,8 +191,33 @@ export default function ContactForm() {
         }}
       />
 
+      <input
+        type="text"
+        name="website"
+        value={website}
+        onChange={(e) => setWebsite(e.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        style={{ position: 'absolute', left: '-9999px' }}
+      />
+
+      {submitted && (
+        <Alert severity="success" sx={{ mb: 2 }}>
+          Thank you for contacting us! We&apos;ll get back to you within one business day.
+        </Alert>
+      )}
+      
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          Your message was not sent. Please call us at <a href="tel:+16473286563">+1 (647) 328-6563</a> or
+          email <a href={`mailto:${SITE_CONFIG.contact.email}`}>{SITE_CONFIG.contact.email}</a>.
+        </Alert>
+      )}
+
       <Button
         type="submit"
+        disabled={sending}
         variant="contained"
         size="large"
         startIcon={<PaperPlaneTilt size={20} weight="fill" />}
@@ -234,7 +240,7 @@ export default function ContactForm() {
           },
         }}
       >
-        Send Message
+        {sending ? 'Sending…' : 'Send Message'}
       </Button>
     </Box>
   );
