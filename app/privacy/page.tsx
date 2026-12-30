@@ -95,8 +95,11 @@ export default function PrivacyPolicyPage() {
 
         <Typography component="h2" sx={h2}>Cookies</Typography>
         <Typography sx={body}>
-          Our website uses essential cookies to keep you signed in if you create an account. We do not currently
-          use third-party advertising or tracking cookies.
+          Our website uses essential cookies to keep you signed in if you create an account. We also use Google
+          Tag Manager, Google Analytics and Microsoft Clarity to understand how visitors use the site. These
+          services set cookies and collect information such as pages visited, clicks, scrolling, device type
+          and approximate location; Clarity can replay a visit with typed text hidden. You can block or delete
+          cookies in your browser settings.
         </Typography>
 
         <Typography component="h2" sx={h2}>Changes to this policy</Typography>

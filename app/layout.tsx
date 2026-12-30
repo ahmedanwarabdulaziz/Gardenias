@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import ThemeProvider from '@/components/ThemeProvider';
+import Analytics from '@/components/shared/Analytics';
 import ConditionalLayout from '@/components/shared/ConditionalLayout';
 import {
   getPublicFooterData,
@@ -129,6 +130,7 @@ export default async function RootLayout({
             {children}
           </ConditionalLayout>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
