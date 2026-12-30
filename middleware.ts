@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import { getBookingSettings, getServiceDirectUrl } from '@/lib/bookingSettingsServer';
 
 // Pages: everything under /admin/dashboard (NOT /admin itself — that's the
 // login page, which must stay reachable while logged out).
@@ -16,7 +17,18 @@ const PROTECTED_API_ROUTES = [
 ];
 
 export async function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, searchParams } = request.nextUrl;
+
+  // Redirect to Square here, before any page is drawn. The admin test preview
+  // goes through to the page, which checks who is asking.
+  if (pathname === '/book') {
+    if (searchParams.get('preview') === 'api') return NextResponse.next();
+    const settings = await getBookingSettings();
+    if (settings.mode !== 'direct') return NextResponse.next();
+    const service = searchParams.get('service');
+    const url = (service && (await getServiceDirectUrl(service))) || settings.directUrl;
+    return NextResponse.redirect(url, 307);
+  }
 
   const isProtectedPage = PROTECTED_PAGE_PREFIXES.some((p) => pathname.startsWith(p));
   const isProtectedApi = PROTECTED_API_ROUTES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -73,5 +85,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/dashboard/:path*', '/api/admin/:path*', '/api/square/team', '/api/square/services'],
+  matcher: ['/book', '/admin/dashboard/:path*', '/api/admin/:path*', '/api/square/team', '/api/square/services'],
 };
