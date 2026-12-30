@@ -45,6 +45,7 @@ import {
 } from '@mui/icons-material';
 import { createClient } from '@/lib/supabase/client';
 import { DEFAULT_SQUARE_BOOKING_URL } from '@/lib/bookingSettings';
+import { reportFailure } from '@/lib/reportFailure';
 
 const SquareCardForm = dynamic(() => import('./SquareCardForm'), {
   ssr: false,
@@ -238,6 +239,7 @@ export default function BookingFlow({
   // Square. Not used for card or confirm errors, where a redirect could hide
   // a decline or lead to a double booking.
   const failToSquare = useCallback((message: string) => {
+    reportFailure('Booking could not load, customer offered Square', message);
     setError(message);
     if (autoFallback) window.location.assign(fallbackUrl);
   }, [autoFallback, fallbackUrl]);
@@ -622,6 +624,7 @@ export default function BookingFlow({
       setBookingResult(data.booking);
       setActiveStep(6); // Confirmation step (shifted to 6)
     } catch (err) {
+      reportFailure('Booking could not be created', err);
       setError(err instanceof Error ? err.message : 'Failed to create booking');
     } finally {
       setLoading(false);

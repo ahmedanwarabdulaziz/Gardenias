@@ -3,11 +3,13 @@
 import { useEffect } from 'react';
 import { Box, Button, Typography } from '@mui/material';
 import { DEFAULT_SQUARE_BOOKING_URL } from '@/lib/bookingSettings';
+import { reportFailure } from '@/lib/reportFailure';
 
 // If the booking page crashes, send the customer to Square.
 export default function BookingError({ error }: { error: Error }) {
   useEffect(() => {
     console.error('Booking page crashed:', error);
+    reportFailure('Booking page crashed', error);
     window.location.replace(DEFAULT_SQUARE_BOOKING_URL);
   }, [error]);
 

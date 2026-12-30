@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { Box, Button, CircularProgress, Typography, Alert } from '@mui/material';
+import { reportFailure } from '@/lib/reportFailure';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -93,6 +94,7 @@ export default function SquareCardForm({
         setCardReady(true);
       } catch (err: any) {
         console.error('[SquareCardForm] Init error:', err?.message || err);
+        reportFailure('Card form did not load', err);
         setInitError(`Card form failed to load: ${err?.message || 'Unknown error'}`);
       }
     };
@@ -148,6 +150,7 @@ export default function SquareCardForm({
       await onTokenize(tokenResult.token, verificationResult.token);
     } catch (err: any) {
       console.error('[SquareCardForm] Tokenize error:', err);
+      reportFailure('Card could not be processed', err);
       onError(err?.message || 'Payment processing failed.');
     } finally {
       setTokenizing(false);

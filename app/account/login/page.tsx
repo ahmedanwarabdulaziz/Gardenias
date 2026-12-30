@@ -18,6 +18,7 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { safeNext } from '@/lib/safeNext';
 import { setRememberMe } from '@/lib/supabase/remember';
+import { reportFailure } from '@/lib/reportFailure';
 
 export default function CustomerLoginPage() {
   return (
@@ -48,6 +49,10 @@ function LoginForm() {
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
 
     if (signInError) {
+      // A wrong password is the visitor's mistake, not a website fault.
+      if (!/invalid login credentials|email not confirmed/i.test(signInError.message)) {
+        reportFailure('Sign in failed', signInError.message);
+      }
       setError('Invalid email or password.');
       setLoading(false);
       return;

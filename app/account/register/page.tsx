@@ -15,6 +15,7 @@ import {
 } from '@mui/material';
 import { createClient } from '@/lib/supabase/client';
 import { suggestEmail } from '@/lib/emailTypo';
+import { reportFailure } from '@/lib/reportFailure';
 
 export default function RegisterPage() {
   const [firstName, setFirstName] = useState('');
@@ -43,6 +44,7 @@ export default function RegisterPage() {
     });
 
     if (signUpError) {
+      reportFailure('Sign up failed', signUpError.message);
       setError(signUpError.message);
       setLoading(false);
       return;

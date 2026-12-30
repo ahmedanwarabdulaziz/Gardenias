@@ -19,6 +19,7 @@ export async function GET(request: NextRequest) {
     if (!error) {
       return NextResponse.redirect(`${origin}${next}`);
     }
+    console.error('Email confirmation link did not work:', error.message);
   }
 
   return NextResponse.redirect(`${origin}/account/login?error=confirmation_failed`);

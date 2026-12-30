@@ -5,6 +5,7 @@ import { Box, TextField, Button, Alert, MenuItem, Select, FormControl, InputLabe
 import { PaperPlaneTilt } from 'phosphor-react';
 import { SUBJECTS } from '@/lib/contact';
 import { SITE_CONFIG } from '@/lib/seo/config';
+import { reportFailure } from '@/lib/reportFailure';
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -35,7 +36,8 @@ export default function ContactForm() {
       setSubmitted(true);
       // Cleared only once it has really been sent, so nothing is retyped.
       setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
-    } catch {
+    } catch (error) {
+      reportFailure('Contact form message was not sent', error);
       setError(true);
     } finally {
       setSending(false);
