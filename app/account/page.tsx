@@ -1,11 +1,9 @@
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
 import {
   Container,
   Paper,
   Typography,
   Box,
-  Button,
   Stack,
   Chip,
   Divider,
@@ -13,6 +11,7 @@ import {
 import { createClient } from '@/lib/supabase/server';
 import { getCustomerBookings } from '@/lib/square';
 import SignOutButton from '@/components/account/SignOutButton';
+import BookButton from '@/components/account/BookButton';
 
 interface DisplayBooking {
   id: string;
@@ -108,9 +107,9 @@ export default async function AccountPage() {
           </Stack>
 
           <Stack direction="row" spacing={2}>
-            <Button component={Link} href="/book" variant="contained">
+            <BookButton href="/book" variant="contained">
               Book an Appointment
-            </Button>
+            </BookButton>
             <SignOutButton />
           </Stack>
         </Paper>
@@ -161,14 +160,13 @@ export default async function AccountPage() {
                       {CANCELED_STATUSES.has(booking.status) ? ' · Cancelled' : ''}
                     </Typography>
                   </Box>
-                  <Button
-                    component={Link}
+                  <BookButton
                     href={booking.serviceSlug ? `/book?service=${booking.serviceSlug}` : '/book'}
                     variant="outlined"
                     size="small"
                   >
                     Book Again
-                  </Button>
+                  </BookButton>
                 </Box>
               ))}
             </Stack>
