@@ -14,6 +14,7 @@ import {
   CircularProgress,
 } from '@mui/material';
 import { createClient } from '@/lib/supabase/client';
+import { suggestEmail } from '@/lib/emailTypo';
 
 export default function RegisterPage() {
   const [firstName, setFirstName] = useState('');
@@ -43,6 +44,14 @@ export default function RegisterPage() {
 
     if (signUpError) {
       setError(signUpError.message);
+      setLoading(false);
+      return;
+    }
+
+    // For an email that already has an account Supabase reports success but
+    // returns no identities and sends nothing.
+    if (data.user && data.user.identities?.length === 0) {
+      setError('An account with this email already exists. Please sign in instead.');
       setLoading(false);
       return;
     }
@@ -121,6 +130,15 @@ export default function RegisterPage() {
               required
               sx={{ mb: 2 }}
             />
+            {suggestEmail(email) && (
+              <Alert
+                severity="warning"
+                sx={{ mb: 2 }}
+                action={<Button size="small" color="inherit" onClick={() => setEmail(suggestEmail(email)!)}>Fix it</Button>}
+              >
+                Did you mean {suggestEmail(email)}?
+              </Alert>
+            )}
             <TextField
               fullWidth
               type="password"
