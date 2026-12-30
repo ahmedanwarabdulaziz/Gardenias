@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { getBookingSettings, getServiceDirectUrl } from '@/lib/bookingSettingsServer';
+import { applyRemember, SESSION_ONLY_COOKIE } from '@/lib/supabase/remember';
 
 // Pages: everything under /admin/dashboard (NOT /admin itself — that's the
 // login page, which must stay reachable while logged out).
@@ -51,7 +52,7 @@ export async function middleware(request: NextRequest) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
           response = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options)
+            response.cookies.set(name, value, applyRemember(request.cookies.has(SESSION_ONLY_COOKIE), value, options))
           );
         },
       },

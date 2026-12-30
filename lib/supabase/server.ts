@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { applyRemember, SESSION_ONLY_COOKIE } from './remember';
 
 // Server Components / Route Handlers: respects the signed-in user's session,
 // so RLS policies (is_admin(), profile ownership, etc.) apply exactly as
@@ -18,7 +19,7 @@ export async function createClient() {
         setAll(cookiesToSet) {
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
+              cookieStore.set(name, value, applyRemember(cookieStore.has(SESSION_ONLY_COOKIE), value, options))
             );
           } catch {
             // Called from a Server Component render — safe to ignore since

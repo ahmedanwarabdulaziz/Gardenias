@@ -12,9 +12,12 @@ import {
   Box,
   Alert,
   CircularProgress,
+  Checkbox,
+  FormControlLabel,
 } from '@mui/material';
 import { createClient } from '@/lib/supabase/client';
 import { safeNext } from '@/lib/safeNext';
+import { setRememberMe } from '@/lib/supabase/remember';
 
 export default function CustomerLoginPage() {
   return (
@@ -27,6 +30,7 @@ export default function CustomerLoginPage() {
 function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const router = useRouter();
@@ -39,6 +43,7 @@ function LoginForm() {
     setLoading(true);
     setError('');
 
+    setRememberMe(remember);
     const supabase = createClient();
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
 
@@ -86,7 +91,12 @@ function LoginForm() {
               onChange={(e) => setPassword(e.target.value)}
               disabled={loading}
               required
-              sx={{ mb: 3 }}
+              sx={{ mb: 1 }}
+            />
+            <FormControlLabel
+              control={<Checkbox checked={remember} onChange={(e) => setRemember(e.target.checked)} disabled={loading} />}
+              label="Remember me (untick on a shared computer)"
+              sx={{ mb: 2 }}
             />
             <Button
               type="submit"
