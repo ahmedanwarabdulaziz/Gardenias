@@ -26,6 +26,7 @@ import {
   Fade,
   Skeleton,
   Collapse,
+  Link,
 } from '@mui/material';
 import {
   Spa,
@@ -43,6 +44,7 @@ import {
   Lock as LockIcon,
 } from '@mui/icons-material';
 import { createClient } from '@/lib/supabase/client';
+import { DEFAULT_SQUARE_BOOKING_URL } from '@/lib/bookingSettings';
 
 const SquareCardForm = dynamic(() => import('./SquareCardForm'), {
   ssr: false,
@@ -75,6 +77,8 @@ interface CustomerDetails {
 interface BookingFlowProps {
   initialCategories?: ServiceCategory[];
   initialLocationId?: string | null;
+  fallbackUrl?: string;
+  autoFallback?: boolean;
 }
 
 type BookingPath = 'service' | 'practitioner' | null;
@@ -219,6 +223,8 @@ const textFieldSx = {
 export default function BookingFlow({
   initialCategories = [],
   initialLocationId = null,
+  fallbackUrl = DEFAULT_SQUARE_BOOKING_URL,
+  autoFallback = true,
 }: BookingFlowProps) {
   const searchParams = useSearchParams();
 
@@ -227,6 +233,14 @@ export default function BookingFlow({
   const [activeStep, setActiveStep] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // When the booking API can't load what the customer needs, send them to
+  // Square. Not used for card or confirm errors, where a redirect could hide
+  // a decline or lead to a double booking.
+  const failToSquare = useCallback((message: string) => {
+    setError(message);
+    if (autoFallback) window.location.assign(fallbackUrl);
+  }, [autoFallback, fallbackUrl]);
 
   // â”€â”€â”€ Data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [categories, setCategories] = useState<ServiceCategory[]>(initialCategories);
@@ -350,7 +364,7 @@ export default function BookingFlow({
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load services');
+      failToSquare(err instanceof Error ? err.message : 'Failed to load services');
     } finally {
       setLoading(false);
     }
@@ -403,7 +417,7 @@ export default function BookingFlow({
       if (data.error) throw new Error(data.error);
       setSquareStaff((data.staff || []) as SquareStaffMember[]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load staff');
+      failToSquare(err instanceof Error ? err.message : 'Failed to load staff');
     } finally {
       setLoading(false);
     }
@@ -447,7 +461,7 @@ export default function BookingFlow({
       if (data.error) throw new Error(data.error);
       setAvailabilities(data.availabilities || []);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load availability');
+      failToSquare(err instanceof Error ? err.message : 'Failed to load availability');
     } finally {
       setLoading(false);
     }
@@ -541,7 +555,7 @@ export default function BookingFlow({
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load weekly availability');
+      failToSquare(err instanceof Error ? err.message : 'Failed to load weekly availability');
     } finally {
       setLoadingDates(false);
     }
@@ -745,6 +759,15 @@ export default function BookingFlow({
           <Alert severity="error" sx={{ mb: 3, borderRadius: '12px' }} onClose={() => setError(null)}>
             {error}
           </Alert>
+        )}
+
+        {activeStep < 6 && (
+          <Typography sx={{ mb: 3, textAlign: 'center', color: 'text.secondary' }}>
+            Having trouble booking?{' '}
+            <Link href={fallbackUrl} sx={{ color: '#008d80', fontWeight: 600 }}>
+              Book on Square instead
+            </Link>
+          </Typography>
         )}
 
         {/* â•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گâ•گ */}

@@ -39,6 +39,7 @@ const drawerWidth = 240;
 const menuItems = [
   { text: 'Dashboard', icon: <DashboardIcon />, href: '/admin/dashboard' },
 
+  { text: 'Booking Mode', icon: <CalendarIcon />, href: '/admin/dashboard/booking' },
   { text: 'Staff', icon: <PeopleIcon />, href: '/admin/dashboard/staff' },
   { text: 'Categories', icon: <CategoryIcon />, href: '/admin/dashboard/categories' },
   { text: 'Services', icon: <ServiceIcon />, href: '/admin/dashboard/services' },
