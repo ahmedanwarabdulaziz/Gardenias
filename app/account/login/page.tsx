@@ -14,6 +14,7 @@ import {
   CircularProgress,
 } from '@mui/material';
 import { createClient } from '@/lib/supabase/client';
+import { safeNext } from '@/lib/safeNext';
 
 export default function CustomerLoginPage() {
   return (
@@ -30,7 +31,8 @@ function LoginForm() {
   const [error, setError] = useState('');
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get('next') || '/account';
+  const next = safeNext(searchParams.get('next'));
+  const linkFailed = searchParams.get('error') === 'confirmation_failed';
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,6 +60,11 @@ function LoginForm() {
             Sign in
           </Typography>
 
+          {linkFailed && !error && (
+            <Alert severity="info" sx={{ mb: 2 }}>
+              That email link has expired or was already used. If you have confirmed your email, sign in below.
+            </Alert>
+          )}
           {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
           <form onSubmit={handleLogin}>
