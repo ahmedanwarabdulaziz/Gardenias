@@ -9,16 +9,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 const GTM_ID = 'GTM-5W6BQ4DK';
 const GA_ID = 'G-6CFFVBV5ZN';
 
-// Sends a "book_click" event to Google Analytics for any link that leads to booking.
-function trackBookClick(event: MouseEvent) {
-  const link = (event.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
-  if (!link || window.location.pathname.startsWith('/admin')) return;
-  const url = new URL(link.href);
-  const toBooking =
-    (url.origin === window.location.origin && url.pathname === '/book') ||
-    url.hostname === 'book.squareup.com';
-  if (!toBooking) return;
-
+function sendEvent(name: string, params: Record<string, unknown>) {
   const w = window as unknown as { dataLayer?: unknown[] };
   const dataLayer = (w.dataLayer = w.dataLayer || []);
   // Google's tag only reads commands pushed as an `arguments` object.
@@ -26,10 +17,32 @@ function trackBookClick(event: MouseEvent) {
     // eslint-disable-next-line prefer-rest-params
     dataLayer.push(arguments);
   };
-  gtag('event', 'book_click', {
-    send_to: GA_ID,
+  gtag('event', name, { send_to: GA_ID, from_page: window.location.pathname, ...params });
+}
+
+// Records clicks on booking links ("book_click") and on phone, email or
+// directions links ("contact_click").
+function trackClick(event: MouseEvent) {
+  const link = (event.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+  if (!link || window.location.pathname.startsWith('/admin')) return;
+  const url = new URL(link.href);
+  const method =
+    url.protocol === 'tel:' ? 'phone'
+    : url.protocol === 'mailto:' ? 'email'
+    : /(^|\.)google\.com$/.test(url.hostname) && url.pathname.startsWith('/maps') ? 'directions'
+    : null;
+  if (method) {
+    sendEvent('contact_click', { method });
+    return;
+  }
+
+  const toBooking =
+    (url.origin === window.location.origin && url.pathname === '/book') ||
+    url.hostname === 'book.squareup.com';
+  if (!toBooking) return;
+
+  sendEvent('book_click', {
     service: url.searchParams.get('service') || 'general',
-    from_page: window.location.pathname,
     button_text: link.textContent?.trim().slice(0, 80),
   });
 }
@@ -45,8 +58,8 @@ export default function Analytics() {
   useEffect(() => {
     if (!live) return;
     // Capture phase, so the click is recorded before the page changes.
-    document.addEventListener('click', trackBookClick, true);
-    return () => document.removeEventListener('click', trackBookClick, true);
+    document.addEventListener('click', trackClick, true);
+    return () => document.removeEventListener('click', trackClick, true);
   }, [live]);
 
   if (!live || pathname?.startsWith('/admin')) return null;
