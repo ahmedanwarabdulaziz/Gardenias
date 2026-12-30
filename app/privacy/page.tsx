@@ -1,4 +1,4 @@
-import { Box, Container, Typography, Alert } from '@mui/material';
+import { Box, Container, Typography } from '@mui/material';
 import { generateMetadata as generateSEOMetadata } from '@/lib/seo/utils';
 import { SITE_CONFIG } from '@/lib/seo/config';
 
@@ -25,12 +25,6 @@ export default function PrivacyPolicyPage() {
         <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', color: '#888', mb: 4 }}>
           Last updated: {new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' })}
         </Typography>
-
-        <Alert severity="info" sx={{ mb: 4, borderRadius: 2, fontFamily: '"Source Sans Pro", sans-serif' }}>
-          This policy is a working draft prepared for launch. Because Gardenias' practitioners are regulated
-          health professionals, this document should be reviewed by a lawyer familiar with Ontario&apos;s{' '}
-          <em>Personal Health Information Protection Act (PHIPA)</em> before it is relied on as your final policy.
-        </Alert>
 
         <Typography sx={body}>
           Gardenias Healthcare Clinic Inc. (&quot;Gardenias,&quot; &quot;we,&quot; &quot;us&quot;) operates{' '}

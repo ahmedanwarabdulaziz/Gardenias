@@ -42,7 +42,7 @@ export default async function ContactPage() {
       <ContactHeroSection
         title="We&apos;re Here to Help You"
         subtitle="Heal and Feel Better"
-        description="Have a question or want to book an appointment? Our team will respond within one business day, or you can call us and we will help you in the spot!"
+        description="Have a question or want to book an appointment? Our team will respond within one business day, or you can call us and we will help you on the spot!"
         heroImage="/images/Contactus.png"
       />
 
