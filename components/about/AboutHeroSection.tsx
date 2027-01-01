@@ -40,6 +40,7 @@ export default function AboutHeroSection({ title, subtitle, heroImage }: AboutHe
         alt={title}
         fill
         priority
+        fetchPriority="high"
         sizes="100vw"
         sx={{
           objectFit: 'cover',

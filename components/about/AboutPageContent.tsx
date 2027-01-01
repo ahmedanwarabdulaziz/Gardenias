@@ -1,11 +1,15 @@
 'use client';
 
 import { Box, Button, Card, CardContent, Container, Typography } from '@mui/material';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Calendar } from 'phosphor-react';
 import AboutHeroSection from '@/components/about/AboutHeroSection';
 import StaffSectionWrapper from '@/components/website/StaffSectionWrapper';
 import { type PublicStaffData } from '@/lib/publicSiteData';
+
+// Full width on phones, half of the 1200px container on wider screens.
+const PHOTO_SIZES = '(min-width: 900px) 560px, 100vw';
 
 interface AboutPageContentProps {
   initialStaff: PublicStaffData[];
@@ -35,8 +39,8 @@ export default function AboutPageContent({ initialStaff }: AboutPageContentProps
               </Typography>
             </Box>
             <Box sx={{ flex: 1, width: '100%' }}>
-              <Box sx={{ width: '100%', height: { xs: '300px', md: '400px' }, borderRadius: '16px', overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.1)' }}>
-                <Box component="img" src="/images/A001.png" alt="Gardenias Healthcare Clinic practitioners providing personalized care" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              <Box sx={{ position: 'relative', width: '100%', height: { xs: '300px', md: '400px' }, borderRadius: '16px', overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.1)' }}>
+                <Box component={Image} src="/images/A001.png" alt="Gardenias Healthcare Clinic practitioners providing personalized care" fill sizes={PHOTO_SIZES} sx={{ objectFit: 'cover' }} />
               </Box>
             </Box>
           </Box>
@@ -47,8 +51,8 @@ export default function AboutPageContent({ initialStaff }: AboutPageContentProps
         <Container maxWidth="lg">
           <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: { xs: 3, md: 6 }, alignItems: 'center' }}>
             <Box sx={{ flex: 1, width: '100%' }}>
-              <Box sx={{ width: '100%', height: { xs: '300px', md: '400px' }, borderRadius: '16px', overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.1)' }}>
-                <Box component="img" src="/images/A001.png" alt="Collaborative, multidisciplinary care at Gardenias Healthcare Clinic" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              <Box sx={{ position: 'relative', width: '100%', height: { xs: '300px', md: '400px' }, borderRadius: '16px', overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.1)' }}>
+                <Box component={Image} src="/images/A001.png" alt="Collaborative, multidisciplinary care at Gardenias Healthcare Clinic" fill sizes={PHOTO_SIZES} sx={{ objectFit: 'cover' }} />
               </Box>
             </Box>
             <Box sx={{ flex: 1, width: '100%' }}>
@@ -84,8 +88,8 @@ export default function AboutPageContent({ initialStaff }: AboutPageContentProps
               </Typography>
             </Box>
             <Box sx={{ flex: 1, width: '100%' }}>
-              <Box sx={{ width: '100%', height: { xs: '300px', md: '400px' }, borderRadius: '16px', overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.1)' }}>
-                <Box component="img" src="/images/A003.png" alt="Our Philosophy" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              <Box sx={{ position: 'relative', width: '100%', height: { xs: '300px', md: '400px' }, borderRadius: '16px', overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.1)' }}>
+                <Box component={Image} src="/images/A003.png" alt="Our Philosophy" fill sizes={PHOTO_SIZES} sx={{ objectFit: 'cover' }} />
               </Box>
             </Box>
           </Box>
@@ -96,8 +100,8 @@ export default function AboutPageContent({ initialStaff }: AboutPageContentProps
         <Container maxWidth="lg">
           <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: { xs: 3, md: 6 }, alignItems: 'center' }}>
             <Box sx={{ flex: 1, width: '100%' }}>
-              <Box sx={{ width: '100%', height: { xs: '300px', md: '400px' }, borderRadius: '16px', overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.1)' }}>
-                <Box component="img" src="/images/A002.png" alt="Our Team" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+              <Box sx={{ position: 'relative', width: '100%', height: { xs: '300px', md: '400px' }, borderRadius: '16px', overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.1)' }}>
+                <Box component={Image} src="/images/A002.png" alt="Our Team" fill sizes={PHOTO_SIZES} sx={{ objectFit: 'cover' }} />
               </Box>
             </Box>
             <Box sx={{ flex: 1, width: '100%' }}>
