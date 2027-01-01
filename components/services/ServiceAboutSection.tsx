@@ -58,7 +58,7 @@ export default function ServiceAboutSection({
             <Typography
               variant="body1"
               sx={{
-                fontFamily: 'Source Sans Pro, sans-serif',
+                fontFamily: '"Source Sans 3", sans-serif',
                 color: '#333',
                 fontSize: '1.1rem',
                 lineHeight: 1.8,

@@ -60,7 +60,7 @@ export default function ServiceSessionExperience({
               </Typography>
               <Typography
                 sx={{
-                  fontFamily: 'Source Sans Pro, sans-serif',
+                  fontFamily: '"Source Sans 3", sans-serif',
                   color: '#333',
                   fontSize: '1.1rem',
                   lineHeight: 1.8,
@@ -108,7 +108,7 @@ export default function ServiceSessionExperience({
                   >
                     <Typography
                       sx={{
-                        fontFamily: 'Source Sans Pro, sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         color: '#333',
                         fontSize: '1.1rem',
                         lineHeight: 1.8,
@@ -158,7 +158,7 @@ export default function ServiceSessionExperience({
                   >
                     <Typography
                       sx={{
-                        fontFamily: 'Source Sans Pro, sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         color: '#333',
                         fontSize: '1.1rem',
                         lineHeight: 1.8,

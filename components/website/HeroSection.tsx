@@ -87,7 +87,7 @@ export default function HeroSection() {
 
           <Typography
             sx={{
-              fontFamily: '"Source Sans Pro", sans-serif',
+              fontFamily: '"Source Sans 3", sans-serif',
               fontSize: { xs: '1.1rem', sm: '1.25rem', md: '1.35rem' },
               lineHeight: 1.7,
               color: 'white',
@@ -120,7 +120,7 @@ export default function HeroSection() {
                 bgcolor: '#008d80', // Green (primary)
                 color: 'white',
                 textTransform: 'none',
-                fontFamily: '"Source Sans Pro", sans-serif',
+                fontFamily: '"Source Sans 3", sans-serif',
                 fontWeight: 600,
                 fontSize: { xs: '1rem', sm: '1.1rem' },
                 px: { xs: 3, sm: 4 },
@@ -146,7 +146,7 @@ export default function HeroSection() {
                 bgcolor: 'white', // White (secondary)
                 color: '#008d80', // Green brand text
                 textTransform: 'none',
-                fontFamily: '"Source Sans Pro", sans-serif',
+                fontFamily: '"Source Sans 3", sans-serif',
                 fontWeight: 600,
                 fontSize: { xs: '1rem', sm: '1.1rem' },
                 px: { xs: 3, sm: 4 },

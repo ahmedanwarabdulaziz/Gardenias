@@ -139,7 +139,7 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                   <ListItemText 
                     primary={item.label}
                     primaryTypographyProps={{
-                      fontFamily: '"Source Sans Pro", sans-serif',
+                      fontFamily: '"Source Sans 3", sans-serif',
                       fontWeight: 500,
                       color: '#008d80',
                     }}
@@ -168,7 +168,7 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                   <ListItemText 
                     primary={item.label}
                     primaryTypographyProps={{
-                      fontFamily: '"Source Sans Pro", sans-serif',
+                      fontFamily: '"Source Sans 3", sans-serif',
                       fontWeight: 500,
                       color: '#008d80',
                     }}
@@ -186,7 +186,7 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                     <Box key={category.id} sx={{ py: 1 }}>
                       <Typography
                         sx={{
-                          fontFamily: '"Source Sans Pro", sans-serif',
+                          fontFamily: '"Source Sans 3", sans-serif',
                           fontSize: '0.85rem',
                           fontWeight: 700,
                           color: '#333',
@@ -216,7 +216,7 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                           <ListItemText
                             primary={service.name}
                             primaryTypographyProps={{
-                              fontFamily: '"Source Sans Pro", sans-serif',
+                              fontFamily: '"Source Sans 3", sans-serif',
                               fontSize: '0.9rem',
                               fontWeight: 400,
                               color: '#666',
@@ -254,13 +254,13 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                       primary={member.name}
                       secondary={member.title}
                       primaryTypographyProps={{
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         fontSize: '0.95rem',
                         fontWeight: 600,
                         color: '#333',
                       }}
                       secondaryTypographyProps={{
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         fontSize: '0.8rem',
                         color: '#666',
                       }}
@@ -284,7 +284,7 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
             <ListItemText
               primary={isLoggedIn ? 'My Account' : 'Sign In'}
               primaryTypographyProps={{
-                fontFamily: '"Source Sans Pro", sans-serif',
+                fontFamily: '"Source Sans 3", sans-serif',
                 fontWeight: 500,
                 color: '#008d80',
               }}
@@ -411,7 +411,7 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                       // clears it.
                       color: '#007067',
                       textTransform: 'none',
-                      fontFamily: '"Source Sans Pro", sans-serif',
+                      fontFamily: '"Source Sans 3", sans-serif',
                       fontWeight: 600,
                       fontSize: { md: '0.95rem', lg: '1rem' },
                       px: { md: 1.5, lg: 2 },
@@ -511,7 +511,7 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                                   />
                                   <Typography
                                     sx={{
-                                      fontFamily: '"Source Sans Pro", sans-serif',
+                                      fontFamily: '"Source Sans 3", sans-serif',
                                       fontSize: { xs: '0.9rem', sm: '1rem' },
                                       fontWeight: 700,
                                       color: '#333',
@@ -548,7 +548,7 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                                         >
                                           <Typography
                                             sx={{
-                                              fontFamily: '"Source Sans Pro", sans-serif',
+                                              fontFamily: '"Source Sans 3", sans-serif',
                                               fontSize: { xs: '0.85rem', sm: '0.95rem' },
                                               fontWeight: 500,
                                               color: '#666',
@@ -565,7 +565,7 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                                   ) : (
                                     <Typography
                                       sx={{
-                                        fontFamily: '"Source Sans Pro", sans-serif',
+                                        fontFamily: '"Source Sans 3", sans-serif',
                                         fontSize: '0.85rem',
                                         color: '#767676',
                                         fontStyle: 'italic',
@@ -600,7 +600,7 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                           >
                             <Typography
                               sx={{
-                                fontFamily: '"Source Sans Pro", sans-serif',
+                                fontFamily: '"Source Sans 3", sans-serif',
                                 fontSize: '1rem',
                                 fontWeight: 700,
                                 color: '#008d80',
@@ -697,7 +697,7 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
-                                    fontFamily: '"Source Sans Pro", sans-serif',
+                                    fontFamily: '"Source Sans 3", sans-serif',
                                     fontWeight: 700,
                                     fontSize: '1.2rem',
                                     flexShrink: 0,
@@ -712,7 +712,7 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                                 <Box sx={{ flex: 1, minWidth: 0 }}>
                                   <Typography
                                     sx={{
-                                      fontFamily: '"Source Sans Pro", sans-serif',
+                                      fontFamily: '"Source Sans 3", sans-serif',
                                       fontSize: { xs: '0.9rem', sm: '1rem' },
                                       fontWeight: 600,
                                       color: '#333',
@@ -725,7 +725,7 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                                   </Typography>
                                   <Typography
                                     sx={{
-                                      fontFamily: '"Source Sans Pro", sans-serif',
+                                      fontFamily: '"Source Sans 3", sans-serif',
                                       fontSize: { xs: '0.75rem', sm: '0.85rem' },
                                       color: '#666',
                                       overflow: 'hidden',
@@ -760,7 +760,7 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                           >
                             <Typography
                               sx={{
-                                fontFamily: '"Source Sans Pro", sans-serif',
+                                fontFamily: '"Source Sans 3", sans-serif',
                                 fontSize: '1rem',
                                 fontWeight: 700,
                                 color: '#008d80',
@@ -784,7 +784,7 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                 sx={{
                   color: '#008d80',
                   textTransform: 'none',
-                  fontFamily: '"Source Sans Pro", sans-serif',
+                  fontFamily: '"Source Sans 3", sans-serif',
                   fontWeight: 600,
                   fontSize: { md: '0.95rem', lg: '1rem' },
                   px: { md: 1.5, lg: 2 },
@@ -809,7 +809,7 @@ export default function WebsiteHeader({ initialCategories, initialServices, init
                   bgcolor: '#008d80', // Green (primary)
                   color: 'white',
                   textTransform: 'none',
-                  fontFamily: '"Source Sans Pro", sans-serif',
+                  fontFamily: '"Source Sans 3", sans-serif',
                   fontWeight: 600,
                   fontSize: { md: '0.95rem', lg: '1rem' },
                   px: { md: 2, lg: 3 },

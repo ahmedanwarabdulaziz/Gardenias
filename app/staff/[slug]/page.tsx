@@ -160,7 +160,7 @@ export default async function StaffPage({ params }: StaffPageProps) {
               </Typography>
               <Typography
                 sx={{
-                  fontFamily: '"Source Sans Pro", sans-serif',
+                  fontFamily: '"Source Sans 3", sans-serif',
                   fontSize: '1.1rem',
                   color: '#666',
                   lineHeight: 1.8,
@@ -199,7 +199,7 @@ export default async function StaffPage({ params }: StaffPageProps) {
                       color: '#008d80',
                       fontWeight: 600,
                       fontSize: '1rem',
-                      fontFamily: '"Source Sans Pro", sans-serif',
+                      fontFamily: '"Source Sans 3", sans-serif',
                       border: '2px solid #008d8030',
                       px: 2,
                       py: 3,
@@ -262,7 +262,7 @@ export default async function StaffPage({ params }: StaffPageProps) {
                       </Typography>
                       <Typography
                         sx={{
-                          fontFamily: '"Source Sans Pro", sans-serif',
+                          fontFamily: '"Source Sans 3", sans-serif',
                           fontSize: '1rem',
                           color: '#666',
                           mb: 0.5,
@@ -272,7 +272,7 @@ export default async function StaffPage({ params }: StaffPageProps) {
                       </Typography>
                       <Typography
                         sx={{
-                          fontFamily: '"Source Sans Pro", sans-serif',
+                          fontFamily: '"Source Sans 3", sans-serif',
                           fontSize: '0.9rem',
                           color: '#767676',
                         }}
@@ -305,7 +305,7 @@ export default async function StaffPage({ params }: StaffPageProps) {
               </Typography>
               <Typography
                 sx={{
-                  fontFamily: '"Source Sans Pro", sans-serif',
+                  fontFamily: '"Source Sans 3", sans-serif',
                   fontSize: '1.1rem',
                   color: '#666',
                   lineHeight: 1.8,

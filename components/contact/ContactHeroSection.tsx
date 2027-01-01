@@ -83,7 +83,7 @@ export default function ContactHeroSection({ title, subtitle, description, heroI
         {/* Description */}
         <Typography
           sx={{
-            fontFamily: '"Source Sans Pro", sans-serif',
+            fontFamily: '"Source Sans 3", sans-serif',
             fontSize: { xs: '1.1rem', md: '1.3rem' },
             color: 'white',
             lineHeight: 1.8,

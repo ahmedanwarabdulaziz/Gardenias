@@ -202,7 +202,7 @@ const stepTitle = {
 };
 
 const stepSubtitle = {
-  fontFamily: '"Source Sans Pro", sans-serif',
+  fontFamily: '"Source Sans 3", sans-serif',
   fontSize: '1rem',
   color: '#666',
   mb: 4,
@@ -211,7 +211,7 @@ const stepSubtitle = {
 const textFieldSx = {
   '& .MuiOutlinedInput-root': {
     borderRadius: '12px',
-    fontFamily: '"Source Sans Pro", sans-serif',
+    fontFamily: '"Source Sans 3", sans-serif',
     '&.Mui-focused fieldset': { borderColor: '#008d80' },
   },
   '& .MuiInputLabel-root.Mui-focused': { color: '#008d80' },
@@ -718,7 +718,7 @@ export default function BookingFlow({
           </Typography>
           <Typography
             sx={{
-              fontFamily: '"Source Sans Pro", sans-serif',
+              fontFamily: '"Source Sans 3", sans-serif',
               fontSize: { xs: '1rem', md: '1.15rem' },
               color: '#666',
             }}
@@ -735,7 +735,7 @@ export default function BookingFlow({
             sx={{
               mb: { xs: 4, md: 6 },
               '& .MuiStepLabel-label': {
-                fontFamily: '"Source Sans Pro", sans-serif',
+                fontFamily: '"Source Sans 3", sans-serif',
                 fontSize: { xs: '0.7rem', md: '0.85rem' },
                 fontWeight: 600,
                 mt: 1,
@@ -854,7 +854,7 @@ export default function BookingFlow({
                     </Typography>
                     <Typography
                       sx={{
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         fontSize: '0.95rem',
                         color: '#888',
                         lineHeight: 1.5,
@@ -940,7 +940,7 @@ export default function BookingFlow({
                     </Typography>
                     <Typography
                       sx={{
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         fontSize: '0.95rem',
                         color: '#bbb',
                         lineHeight: 1.5,
@@ -964,7 +964,7 @@ export default function BookingFlow({
                   <CreditCardIcon sx={{ fontSize: '1.1rem' }} />
                   <Typography
                     sx={{
-                      fontFamily: '"Source Sans Pro", sans-serif',
+                      fontFamily: '"Source Sans 3", sans-serif',
                       fontSize: '0.85rem',
                     }}
                   >
@@ -1056,7 +1056,7 @@ export default function BookingFlow({
                           <Box>
                             <Typography
                               sx={{
-                                fontFamily: '"Source Sans Pro", sans-serif',
+                                fontFamily: '"Source Sans 3", sans-serif',
                                 fontWeight: 700,
                                 fontSize: { xs: '1rem', md: '1.1rem' },
                                 color: '#333',
@@ -1066,7 +1066,7 @@ export default function BookingFlow({
                             </Typography>
                             <Typography
                               sx={{
-                                fontFamily: '"Source Sans Pro", sans-serif',
+                                fontFamily: '"Source Sans 3", sans-serif',
                                 fontSize: '0.8rem',
                                 color: '#767676',
                               }}
@@ -1137,7 +1137,7 @@ export default function BookingFlow({
                                   <Box sx={{ flex: 1 }}>
                                     <Typography
                                       sx={{
-                                        fontFamily: '"Source Sans Pro", sans-serif',
+                                        fontFamily: '"Source Sans 3", sans-serif',
                                         fontWeight: 700,
                                         fontSize: { xs: '1rem', md: '1.1rem' },
                                         color: '#333',
@@ -1148,7 +1148,7 @@ export default function BookingFlow({
                                     {service.shortDescription && (
                                       <Typography
                                         sx={{
-                                          fontFamily: '"Source Sans Pro", sans-serif',
+                                          fontFamily: '"Source Sans 3", sans-serif',
                                           fontSize: '0.85rem',
                                           color: '#888',
                                           mt: 0.5,
@@ -1169,7 +1169,7 @@ export default function BookingFlow({
                                       <>
                                         <Typography
                                           sx={{
-                                            fontFamily: '"Source Sans Pro", sans-serif',
+                                            fontFamily: '"Source Sans 3", sans-serif',
                                             fontWeight: 700,
                                             fontSize: '0.95rem',
                                             color: '#008d80',
@@ -1188,7 +1188,7 @@ export default function BookingFlow({
                                         </Typography>
                                         <Typography
                                           sx={{
-                                            fontFamily: '"Source Sans Pro", sans-serif',
+                                            fontFamily: '"Source Sans 3", sans-serif',
                                             fontSize: '0.75rem',
                                             color: '#aaa',
                                           }}
@@ -1215,7 +1215,7 @@ export default function BookingFlow({
                                         sx={{
                                           bgcolor: '#008d80',
                                           color: 'white',
-                                          fontFamily: '"Source Sans Pro", sans-serif',
+                                          fontFamily: '"Source Sans 3", sans-serif',
                                           fontWeight: 700,
                                           fontSize: '0.8rem',
                                           height: 30,
@@ -1235,7 +1235,7 @@ export default function BookingFlow({
                                   <Box sx={{ pl: { xs: 1, md: 2 }, mt: 1, display: 'flex', flexDirection: 'column', gap: 1 }}>
                                     <Typography
                                       sx={{
-                                        fontFamily: '"Source Sans Pro", sans-serif',
+                                        fontFamily: '"Source Sans 3", sans-serif',
                                         fontWeight: 600,
                                         fontSize: '0.85rem',
                                         color: '#008d80',
@@ -1283,7 +1283,7 @@ export default function BookingFlow({
                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                                           <Typography
                                             sx={{
-                                              fontFamily: '"Source Sans Pro", sans-serif',
+                                              fontFamily: '"Source Sans 3", sans-serif',
                                               fontWeight: 600,
                                               fontSize: '0.95rem',
                                               color: '#333',
@@ -1299,7 +1299,7 @@ export default function BookingFlow({
                                               sx={{
                                                 bgcolor: 'rgba(0,141,128,0.08)',
                                                 color: '#008d80',
-                                                fontFamily: '"Source Sans Pro", sans-serif',
+                                                fontFamily: '"Source Sans 3", sans-serif',
                                                 fontWeight: 500,
                                                 height: 26,
                                                 fontSize: '0.8rem',
@@ -1310,7 +1310,7 @@ export default function BookingFlow({
                                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                                           <Typography
                                             sx={{
-                                              fontFamily: '"Source Sans Pro", sans-serif',
+                                              fontFamily: '"Source Sans 3", sans-serif',
                                               fontWeight: 700,
                                               fontSize: '1rem',
                                               color: '#008d80',
@@ -1325,7 +1325,7 @@ export default function BookingFlow({
                                             sx={{
                                               bgcolor: '#008d80',
                                               color: 'white',
-                                              fontFamily: '"Source Sans Pro", sans-serif',
+                                              fontFamily: '"Source Sans 3", sans-serif',
                                               fontWeight: 700,
                                               fontSize: '0.8rem',
                                               height: 30,
@@ -1422,7 +1422,7 @@ export default function BookingFlow({
                     </Avatar>
                     <Typography
                       sx={{
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         fontWeight: 700,
                         fontSize: '1.1rem',
                         color: '#333',
@@ -1433,7 +1433,7 @@ export default function BookingFlow({
                     </Typography>
                     <Typography
                       sx={{
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         fontSize: '0.85rem',
                         color: '#888',
                         mb: 3,
@@ -1454,7 +1454,7 @@ export default function BookingFlow({
                           borderRadius: '10px',
                           bgcolor: selectedStaff === null ? '#008d80' : '#f5f5f5',
                           color: selectedStaff === null ? 'white' : '#555',
-                          fontFamily: '"Source Sans Pro", sans-serif',
+                          fontFamily: '"Source Sans 3", sans-serif',
                           fontWeight: 700,
                           fontSize: '0.9rem',
                           transition: 'all 0.2s',
@@ -1533,7 +1533,7 @@ export default function BookingFlow({
                       </Box>
                       <Typography
                         sx={{
-                          fontFamily: '"Source Sans Pro", sans-serif',
+                          fontFamily: '"Source Sans 3", sans-serif',
                           fontWeight: 700,
                           fontSize: '1.1rem',
                           color: '#333',
@@ -1545,7 +1545,7 @@ export default function BookingFlow({
                       {member.jobTitle && (
                         <Typography
                           sx={{
-                            fontFamily: '"Source Sans Pro", sans-serif',
+                            fontFamily: '"Source Sans 3", sans-serif',
                             fontSize: '0.85rem',
                             color: '#008d80',
                             fontWeight: 600,
@@ -1569,7 +1569,7 @@ export default function BookingFlow({
                             borderRadius: '10px',
                             bgcolor: selectedStaff?.id === member.id ? '#008d80' : '#f5f5f5',
                             color: selectedStaff?.id === member.id ? 'white' : '#555',
-                            fontFamily: '"Source Sans Pro", sans-serif',
+                            fontFamily: '"Source Sans 3", sans-serif',
                             fontWeight: 700,
                             fontSize: '0.9rem',
                             transition: 'all 0.2s',
@@ -1583,7 +1583,7 @@ export default function BookingFlow({
                   {squareStaff.length === 0 && !loading && (
                     <Typography
                       sx={{
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         fontSize: '0.9rem',
                         color: '#767676',
                         textAlign: 'center',
@@ -1768,7 +1768,7 @@ export default function BookingFlow({
                           }}
                         >
                           {/* Day label */}
-                          <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontWeight: 700, fontSize: '0.7rem', color: isSelected ? '#008d80' : hasOtherStaff ? '#d97706' : isPast ? '#ccc' : '#767676', textTransform: 'uppercase', letterSpacing: '0.06em', mb: 0.5 }}>
+                          <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontWeight: 700, fontSize: '0.7rem', color: isSelected ? '#008d80' : hasOtherStaff ? '#d97706' : isPast ? '#ccc' : '#767676', textTransform: 'uppercase', letterSpacing: '0.06em', mb: 0.5 }}>
                             {dayLabels[i]}
                           </Typography>
 
@@ -1778,7 +1778,7 @@ export default function BookingFlow({
                           </Typography>
 
                           {/* Month abbrev */}
-                          <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontSize: '0.7rem', color: isSelected ? '#008d80' : '#bbb', fontWeight: 600, mb: 1.5 }}>
+                          <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontSize: '0.7rem', color: isSelected ? '#008d80' : '#bbb', fontWeight: 600, mb: 1.5 }}>
                             {monthLabels[dayDate.getMonth()]}
                           </Typography>
 
@@ -1831,7 +1831,7 @@ export default function BookingFlow({
                     <Box sx={{ px: 0.8, py: 0.3, borderRadius: '5px', bgcolor: bg }}>
                       <Typography sx={{ fontSize: '0.55rem', fontWeight: 700, color, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{text}</Typography>
                     </Box>
-                    <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontSize: '0.78rem', color: '#888' }}>{label}</Typography>
+                    <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontSize: '0.78rem', color: '#888' }}>{label}</Typography>
                   </Box>
                 ))}
               </Box>
@@ -1839,7 +1839,7 @@ export default function BookingFlow({
               {/* â”€â”€ Time Slots â”€â”€ */}
               {selectedDate && (
                 <Box>
-                  <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontWeight: 700, fontSize: '1rem', color: '#333', mb: 2 }}>
+                  <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontWeight: 700, fontSize: '1rem', color: '#333', mb: 2 }}>
                     Available Times â€” {new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' })}
                   </Typography>
                   {loading ? (
@@ -1851,10 +1851,10 @@ export default function BookingFlow({
                   ) : availabilities.length === 0 ? (
                     <Box sx={{ textAlign: 'center', py: 5, borderRadius: '16px', bgcolor: '#fafafa', border: '1.5px dashed #e0e0e0' }}>
                       <CalendarMonth sx={{ fontSize: 44, color: '#ddd', mb: 1 }} />
-                      <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', color: '#aaa', fontWeight: 600 }}>
+                      <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', color: '#aaa', fontWeight: 600 }}>
                         No available times for this date
                       </Typography>
-                      <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontSize: '0.85rem', color: '#bbb', mt: 0.5 }}>
+                      <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontSize: '0.85rem', color: '#bbb', mt: 0.5 }}>
                         Try selecting another day
                       </Typography>
                     </Box>
@@ -1888,10 +1888,10 @@ export default function BookingFlow({
                                 '&:hover': { borderColor: '#008d80', transform: 'translateY(-2px)', boxShadow: '0 4px 12px rgba(0,141,128,0.1)' },
                               }}
                             >
-                              <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontWeight: 700, fontSize: '1rem', color: isSelected ? '#008d80' : '#333' }}>
+                              <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontWeight: 700, fontSize: '1rem', color: isSelected ? '#008d80' : '#333' }}>
                                 {formatSlotTime(slot.startAt).split(' ')[0]}
                               </Typography>
-                              <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontSize: '0.75rem', color: isSelected ? '#008d80' : '#aaa', fontWeight: 600 }}>
+                              <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontSize: '0.75rem', color: isSelected ? '#008d80' : '#aaa', fontWeight: 600 }}>
                                 {formatSlotTime(slot.startAt).split(' ')[1]}
                               </Typography>
                             </Box>
@@ -1903,13 +1903,13 @@ export default function BookingFlow({
                       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                         {am.length > 0 && (
                           <Box>
-                            <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontSize: '0.8rem', fontWeight: 700, color: '#aaa', textTransform: 'uppercase', letterSpacing: '0.08em', mb: 1.5 }}>Morning</Typography>
+                            <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontSize: '0.8rem', fontWeight: 700, color: '#aaa', textTransform: 'uppercase', letterSpacing: '0.08em', mb: 1.5 }}>Morning</Typography>
                             {renderSlots(am)}
                           </Box>
                         )}
                         {pm.length > 0 && (
                           <Box>
-                            <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontSize: '0.8rem', fontWeight: 700, color: '#aaa', textTransform: 'uppercase', letterSpacing: '0.08em', mb: 1.5 }}>Afternoon & Evening</Typography>
+                            <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontSize: '0.8rem', fontWeight: 700, color: '#aaa', textTransform: 'uppercase', letterSpacing: '0.08em', mb: 1.5 }}>Afternoon & Evening</Typography>
                             {renderSlots(pm)}
                           </Box>
                         )}
@@ -1945,7 +1945,7 @@ export default function BookingFlow({
               >
                 <Typography
                   sx={{
-                    fontFamily: '"Source Sans Pro", sans-serif',
+                    fontFamily: '"Source Sans 3", sans-serif',
                     fontWeight: 600,
                     fontSize: '0.9rem',
                     color: '#008d80',
@@ -1956,13 +1956,13 @@ export default function BookingFlow({
                 >
                   Booking Summary
                 </Typography>
-                <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontWeight: 600, color: '#333' }}>
+                <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontWeight: 600, color: '#333' }}>
                   {selectedService?.name}{' '}
                   {selectedVariation?.variationName && selectedVariation.variationName !== 'Regular'
                     ? `â€” ${selectedVariation.variationName}`
                     : ''}
                 </Typography>
-                <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', color: '#666', fontSize: '0.95rem' }}>
+                <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', color: '#666', fontSize: '0.95rem' }}>
                   {selectedStaff ? `with ${selectedStaff.displayName}` : 'Any available practitioner'}
                   {' â€¢ '}
                   {selectedSlot
@@ -1978,7 +1978,7 @@ export default function BookingFlow({
                 {selectedVariation && (
                   <Typography
                     sx={{
-                      fontFamily: '"Source Sans Pro", sans-serif',
+                      fontFamily: '"Source Sans 3", sans-serif',
                       fontWeight: 700,
                       color: '#008d80',
                       mt: 0.5,
@@ -2065,7 +2065,7 @@ export default function BookingFlow({
                   border: '1px solid rgba(0,141,128,0.15)',
                   '& .MuiAlert-icon': { color: '#008d80' },
                   '& .MuiAlert-message': {
-                    fontFamily: '"Source Sans Pro", sans-serif',
+                    fontFamily: '"Source Sans 3", sans-serif',
                     fontSize: '0.9rem',
                     color: '#555',
                   },
@@ -2088,7 +2088,7 @@ export default function BookingFlow({
               >
                 <Typography
                   sx={{
-                    fontFamily: '"Source Sans Pro", sans-serif',
+                    fontFamily: '"Source Sans 3", sans-serif',
                     fontWeight: 600,
                     fontSize: '0.9rem',
                     color: '#008d80',
@@ -2099,13 +2099,13 @@ export default function BookingFlow({
                 >
                   Booking Summary
                 </Typography>
-                <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontWeight: 600, color: '#333' }}>
+                <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontWeight: 600, color: '#333' }}>
                   {selectedService?.name}{' '}
                   {selectedVariation?.variationName && selectedVariation.variationName !== 'Regular'
                     ? `â€” ${selectedVariation.variationName}`
                     : ''}
                 </Typography>
-                <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', color: '#666', fontSize: '0.95rem' }}>
+                <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', color: '#666', fontSize: '0.95rem' }}>
                   {selectedStaff ? `with ${selectedStaff.displayName}` : 'Any available practitioner'}
                   {' â€¢ '}
                   {selectedSlot
@@ -2121,7 +2121,7 @@ export default function BookingFlow({
                 {selectedVariation && (
                   <Typography
                     sx={{
-                      fontFamily: '"Source Sans Pro", sans-serif',
+                      fontFamily: '"Source Sans 3", sans-serif',
                       fontWeight: 700,
                       color: '#008d80',
                       mt: 0.5,
@@ -2186,7 +2186,7 @@ export default function BookingFlow({
                   </Typography>
                   <Typography
                     sx={{
-                      fontFamily: '"Source Sans Pro", sans-serif',
+                      fontFamily: '"Source Sans 3", sans-serif',
                       fontSize: '0.95rem',
                       color: '#666',
                     }}
@@ -2222,7 +2222,7 @@ export default function BookingFlow({
                     <LockIcon sx={{ fontSize: 14, color: '#aaa' }} />
                     <Typography
                       sx={{
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         fontSize: '0.8rem',
                         color: '#aaa',
                       }}
@@ -2270,7 +2270,7 @@ export default function BookingFlow({
               </Typography>
               <Typography
                 sx={{
-                  fontFamily: '"Source Sans Pro", sans-serif',
+                  fontFamily: '"Source Sans 3", sans-serif',
                   fontSize: '1.05rem',
                   color: '#666',
                   mb: 4,
@@ -2296,7 +2296,7 @@ export default function BookingFlow({
                 >
                   <Typography
                     sx={{
-                      fontFamily: '"Source Sans Pro", sans-serif',
+                      fontFamily: '"Source Sans 3", sans-serif',
                       fontWeight: 700,
                       color: '#333',
                       mb: 2,
@@ -2306,12 +2306,12 @@ export default function BookingFlow({
                   </Typography>
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', color: '#666' }}>
+                      <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', color: '#666' }}>
                         Service
                       </Typography>
                       <Typography
                         sx={{
-                          fontFamily: '"Source Sans Pro", sans-serif',
+                          fontFamily: '"Source Sans 3", sans-serif',
                           fontWeight: 600,
                           color: '#333',
                         }}
@@ -2320,12 +2320,12 @@ export default function BookingFlow({
                       </Typography>
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', color: '#666' }}>
+                      <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', color: '#666' }}>
                         Date & Time
                       </Typography>
                       <Typography
                         sx={{
-                          fontFamily: '"Source Sans Pro", sans-serif',
+                          fontFamily: '"Source Sans 3", sans-serif',
                           fontWeight: 600,
                           color: '#333',
                         }}
@@ -2342,12 +2342,12 @@ export default function BookingFlow({
                     </Box>
                     {selectedVariation?.priceCents && (
                       <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', color: '#666' }}>
+                        <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', color: '#666' }}>
                           Price
                         </Typography>
                         <Typography
                           sx={{
-                            fontFamily: '"Source Sans Pro", sans-serif',
+                            fontFamily: '"Source Sans 3", sans-serif',
                             fontWeight: 700,
                             color: '#008d80',
                           }}
@@ -2371,7 +2371,7 @@ export default function BookingFlow({
                     mx: 'auto',
                   }}
                 >
-                  <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', color: '#666', mb: 1 }}>
+                  <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', color: '#666', mb: 1 }}>
                     Want faster booking next time? Save your details with a free account.
                   </Typography>
                   <Button
@@ -2380,7 +2380,7 @@ export default function BookingFlow({
                     sx={{
                       color: '#008d80',
                       textTransform: 'none',
-                      fontFamily: '"Source Sans Pro", sans-serif',
+                      fontFamily: '"Source Sans 3", sans-serif',
                       fontWeight: 700,
                     }}
                   >
@@ -2397,7 +2397,7 @@ export default function BookingFlow({
                   bgcolor: '#008d80',
                   color: 'white',
                   textTransform: 'none',
-                  fontFamily: '"Source Sans Pro", sans-serif',
+                  fontFamily: '"Source Sans 3", sans-serif',
                   fontWeight: 700,
                   fontSize: '1rem',
                   px: 4,
@@ -2429,7 +2429,7 @@ export default function BookingFlow({
               sx={{
                 color: '#008d80',
                 textTransform: 'none',
-                fontFamily: '"Source Sans Pro", sans-serif',
+                fontFamily: '"Source Sans 3", sans-serif',
                 fontWeight: 600,
                 fontSize: '1rem',
                 px: 3,
@@ -2456,7 +2456,7 @@ export default function BookingFlow({
                 bgcolor: '#008d80',
                 color: 'white',
                 textTransform: 'none',
-                fontFamily: '"Source Sans Pro", sans-serif',
+                fontFamily: '"Source Sans 3", sans-serif',
                 fontWeight: 700,
                 fontSize: '1rem',
                 px: 4,

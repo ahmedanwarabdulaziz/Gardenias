@@ -82,7 +82,7 @@ export default function FAQPageContent({ categories, servicesByCategory }: FAQPa
         </Typography>
         <Typography
           sx={{
-            fontFamily: '"Source Sans Pro", sans-serif',
+            fontFamily: '"Source Sans 3", sans-serif',
             fontSize: '1.1rem',
             color: '#666',
             textAlign: 'center',
@@ -104,12 +104,12 @@ export default function FAQPageContent({ categories, servicesByCategory }: FAQPa
           {GENERAL_FAQS.map((faq) => (
             <Accordion key={faq.question} sx={{ mb: 1, borderRadius: '12px !important', '&:before': { display: 'none' }, boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
               <AccordionSummary expandIcon={<CaretDown size={18} />}>
-                <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontWeight: 600, color: '#333' }}>
+                <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontWeight: 600, color: '#333' }}>
                   {faq.question}
                 </Typography>
               </AccordionSummary>
               <AccordionDetails>
-                <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', color: '#666', lineHeight: 1.7 }}>
+                <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', color: '#666', lineHeight: 1.7 }}>
                   {faq.answer}
                 </Typography>
               </AccordionDetails>
@@ -132,7 +132,7 @@ export default function FAQPageContent({ categories, servicesByCategory }: FAQPa
               <Typography
                 component="h3"
                 sx={{
-                  fontFamily: '"Source Sans Pro", sans-serif',
+                  fontFamily: '"Source Sans 3", sans-serif',
                   fontWeight: 700,
                   fontSize: '1.1rem',
                   color: '#008d80',
@@ -154,7 +154,7 @@ export default function FAQPageContent({ categories, servicesByCategory }: FAQPa
                 return (
                   <Accordion key={service.id} sx={{ mb: 1, borderRadius: '12px !important', '&:before': { display: 'none' }, boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
                     <AccordionSummary expandIcon={<CaretDown size={18} />}>
-                      <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontWeight: 600, color: '#333' }}>
+                      <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontWeight: 600, color: '#333' }}>
                         {service.name}
                       </Typography>
                     </AccordionSummary>
@@ -162,7 +162,7 @@ export default function FAQPageContent({ categories, servicesByCategory }: FAQPa
                       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                         {service.whoItsFor && service.whoItsFor.length > 0 && (
                           <Box>
-                            <Typography sx={{ fontWeight: 600, color: '#333', mb: 0.5, fontFamily: '"Source Sans Pro", sans-serif' }}>
+                            <Typography sx={{ fontWeight: 600, color: '#333', mb: 0.5, fontFamily: '"Source Sans 3", sans-serif' }}>
                               Who is this for?
                             </Typography>
                             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
@@ -174,7 +174,7 @@ export default function FAQPageContent({ categories, servicesByCategory }: FAQPa
                         )}
                         {service.commonConditions && service.commonConditions.length > 0 && (
                           <Box>
-                            <Typography sx={{ fontWeight: 600, color: '#333', mb: 0.5, fontFamily: '"Source Sans Pro", sans-serif' }}>
+                            <Typography sx={{ fontWeight: 600, color: '#333', mb: 0.5, fontFamily: '"Source Sans 3", sans-serif' }}>
                               Common conditions treated
                             </Typography>
                             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
@@ -186,17 +186,17 @@ export default function FAQPageContent({ categories, servicesByCategory }: FAQPa
                         )}
                         {service.whenToSeeDoctor && (
                           <Box>
-                            <Typography sx={{ fontWeight: 600, color: '#333', mb: 0.5, fontFamily: '"Source Sans Pro", sans-serif' }}>
+                            <Typography sx={{ fontWeight: 600, color: '#333', mb: 0.5, fontFamily: '"Source Sans 3", sans-serif' }}>
                               When to see a doctor instead
                             </Typography>
-                            <Typography sx={{ color: '#666', fontFamily: '"Source Sans Pro", sans-serif', lineHeight: 1.7 }}>
+                            <Typography sx={{ color: '#666', fontFamily: '"Source Sans 3", sans-serif', lineHeight: 1.7 }}>
                               {service.whenToSeeDoctor}
                             </Typography>
                           </Box>
                         )}
                         {service.contraindications && service.contraindications.length > 0 && (
                           <Box>
-                            <Typography sx={{ fontWeight: 600, color: '#333', mb: 0.5, fontFamily: '"Source Sans Pro", sans-serif' }}>
+                            <Typography sx={{ fontWeight: 600, color: '#333', mb: 0.5, fontFamily: '"Source Sans 3", sans-serif' }}>
                               Who should not book
                             </Typography>
                             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
@@ -206,7 +206,7 @@ export default function FAQPageContent({ categories, servicesByCategory }: FAQPa
                             </Box>
                           </Box>
                         )}
-                        <Link href={`/services/${service.slug}`} style={{ color: '#008d80', fontFamily: '"Source Sans Pro", sans-serif', fontWeight: 600 }}>
+                        <Link href={`/services/${service.slug}`} style={{ color: '#008d80', fontFamily: '"Source Sans 3", sans-serif', fontWeight: 600 }}>
                           View full details for {service.name} →
                         </Link>
                       </Box>

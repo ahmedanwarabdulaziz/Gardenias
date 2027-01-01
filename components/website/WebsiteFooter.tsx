@@ -91,7 +91,7 @@ export default function WebsiteFooter({ socialMediaLinks }: WebsiteFooterProps) 
               </Box>
               <Typography
                 sx={{
-                  fontFamily: '"Source Sans Pro", sans-serif',
+                  fontFamily: '"Source Sans 3", sans-serif',
                   fontSize: '1rem',
                   lineHeight: 1.8,
                   color: 'rgba(255,255,255,0.85)',
@@ -168,7 +168,7 @@ export default function WebsiteFooter({ socialMediaLinks }: WebsiteFooterProps) 
                   <Link key={link.label} href={link.href} style={{ textDecoration: 'none' }}>
                     <Typography
                       sx={{
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         fontSize: '1rem',
                         color: 'rgba(255,255,255,0.8)',
                         transition: 'all 0.3s ease',
@@ -206,7 +206,7 @@ export default function WebsiteFooter({ socialMediaLinks }: WebsiteFooterProps) 
                   <Box key={item.label}>
                     <Typography
                       sx={{
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         fontSize: '1rem',
                         color: 'white',
                         fontWeight: 600,
@@ -217,7 +217,7 @@ export default function WebsiteFooter({ socialMediaLinks }: WebsiteFooterProps) 
                     </Typography>
                     <Typography
                       sx={{
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         fontSize: '0.95rem',
                         color: 'rgba(255,255,255,0.7)',
                       }}
@@ -259,7 +259,7 @@ export default function WebsiteFooter({ socialMediaLinks }: WebsiteFooterProps) 
                   <Box>
                     <Typography
                       sx={{
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         fontSize: '0.85rem',
                         color: 'rgba(255,255,255,0.6)',
                         mb: 0.5,
@@ -273,7 +273,7 @@ export default function WebsiteFooter({ socialMediaLinks }: WebsiteFooterProps) 
                       component="a"
                       href="tel:+16473286563"
                       sx={{
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         fontSize: '1rem',
                         color: 'white',
                         textDecoration: 'none',
@@ -302,7 +302,7 @@ export default function WebsiteFooter({ socialMediaLinks }: WebsiteFooterProps) 
                   <Box>
                     <Typography
                       sx={{
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         fontSize: '0.85rem',
                         color: 'rgba(255,255,255,0.6)',
                         mb: 0.5,
@@ -316,7 +316,7 @@ export default function WebsiteFooter({ socialMediaLinks }: WebsiteFooterProps) 
                       component="a"
                       href="mailto:Info@gardenias-healthcare.net"
                       sx={{
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         fontSize: '0.95rem',
                         color: 'white',
                         textDecoration: 'none',
@@ -346,7 +346,7 @@ export default function WebsiteFooter({ socialMediaLinks }: WebsiteFooterProps) 
                   <Box>
                     <Typography
                       sx={{
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         fontSize: '0.85rem',
                         color: 'rgba(255,255,255,0.6)',
                         mb: 0.5,
@@ -362,7 +362,7 @@ export default function WebsiteFooter({ socialMediaLinks }: WebsiteFooterProps) 
                       target="_blank"
                       rel="noopener noreferrer"
                       sx={{
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         fontSize: '0.95rem',
                         color: 'white',
                         textDecoration: 'none',
@@ -402,7 +402,7 @@ export default function WebsiteFooter({ socialMediaLinks }: WebsiteFooterProps) 
           >
             <Typography
               sx={{
-                fontFamily: '"Source Sans Pro", sans-serif',
+                fontFamily: '"Source Sans 3", sans-serif',
                 fontSize: '0.95rem',
                 color: 'rgba(255,255,255,0.7)',
                 textAlign: { xs: 'center', md: 'left' },
@@ -414,7 +414,7 @@ export default function WebsiteFooter({ socialMediaLinks }: WebsiteFooterProps) 
               <Link href="/privacy" style={{ textDecoration: 'none' }}>
                 <Typography
                   sx={{
-                    fontFamily: '"Source Sans Pro", sans-serif',
+                    fontFamily: '"Source Sans 3", sans-serif',
                     fontSize: '0.95rem',
                     color: 'rgba(255,255,255,0.7)',
                   }}
@@ -425,7 +425,7 @@ export default function WebsiteFooter({ socialMediaLinks }: WebsiteFooterProps) 
               <Link href="/terms" style={{ textDecoration: 'none' }}>
                 <Typography
                   sx={{
-                    fontFamily: '"Source Sans Pro", sans-serif',
+                    fontFamily: '"Source Sans 3", sans-serif',
                     fontSize: '0.95rem',
                     color: 'rgba(255,255,255,0.7)',
                   }}

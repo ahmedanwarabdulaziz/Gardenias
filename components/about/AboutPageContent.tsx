@@ -31,10 +31,10 @@ export default function AboutPageContent({ initialStaff }: AboutPageContentProps
               <Typography component="h2" sx={{ fontFamily: '"Playfair Display", serif', fontWeight: 700, fontSize: { xs: '2.5rem', md: '3.5rem' }, color: '#008d80', mb: 4 }}>
                 Our Story
               </Typography>
-              <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontSize: { xs: '1rem', md: '1.2rem' }, color: '#666', lineHeight: 1.8, mb: 3 }}>
+              <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontSize: { xs: '1rem', md: '1.2rem' }, color: '#666', lineHeight: 1.8, mb: 3 }}>
                 Founded with the vision of making high-quality healthcare both personal and accessible, Gardenias Healthcare Clinic brings together a team of experienced practitioners dedicated to improving your physical and emotional well-being.
               </Typography>
-              <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontSize: { xs: '1rem', md: '1.2rem' }, color: '#666', lineHeight: 1.8 }}>
+              <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontSize: { xs: '1rem', md: '1.2rem' }, color: '#666', lineHeight: 1.8 }}>
                 From pain management to preventive care, we combine the science of modern healthcare with the art of compassionate treatment. Every session, every recommendation, and every conversation is designed to help you feel heard, supported, and empowered to take control of your health.
               </Typography>
             </Box>
@@ -59,10 +59,10 @@ export default function AboutPageContent({ initialStaff }: AboutPageContentProps
               <Typography component="h2" sx={{ fontFamily: '"Playfair Display", serif', fontWeight: 700, fontSize: { xs: '2.5rem', md: '3.5rem' }, color: '#008d80', mb: 4 }}>
                 Our Approach
               </Typography>
-              <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontSize: { xs: '1rem', md: '1.2rem' }, color: '#666', lineHeight: 1.8, mb: 3 }}>
+              <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontSize: { xs: '1rem', md: '1.2rem' }, color: '#666', lineHeight: 1.8, mb: 3 }}>
                 We see health as a partnership. At Gardenias, your journey begins with listening - understanding your needs, lifestyle, and goals before recommending any treatment.
               </Typography>
-              <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontSize: { xs: '1rem', md: '1.2rem' }, color: '#666', lineHeight: 1.8 }}>
+              <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontSize: { xs: '1rem', md: '1.2rem' }, color: '#666', lineHeight: 1.8 }}>
                 Our team collaborates across multiple disciplines - including Massage Therapy, Reflexology, Psychotherapy, Naturopathic Medicine, and Osteopathy - ensuring every plan is complete, coordinated, and focused on your long-term recovery.
               </Typography>
             </Box>
@@ -77,13 +77,13 @@ export default function AboutPageContent({ initialStaff }: AboutPageContentProps
               <Typography component="h2" sx={{ fontFamily: '"Playfair Display", serif', fontWeight: 700, fontSize: { xs: '2.5rem', md: '3.5rem' }, color: '#008d80', mb: 4 }}>
                 Our Philosophy
               </Typography>
-              <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontSize: { xs: '1rem', md: '1.2rem' }, color: '#666', lineHeight: 1.8, mb: 3 }}>
+              <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontSize: { xs: '1rem', md: '1.2rem' }, color: '#666', lineHeight: 1.8, mb: 3 }}>
                 Healing at Gardenias is more than symptom relief.
               </Typography>
-              <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontSize: { xs: '1rem', md: '1.2rem' }, color: '#666', lineHeight: 1.8, mb: 3 }}>
+              <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontSize: { xs: '1rem', md: '1.2rem' }, color: '#666', lineHeight: 1.8, mb: 3 }}>
                 We address the root cause of discomfort, restore balance to body and mind, and help you build sustainable habits that support lifelong wellness.
               </Typography>
-              <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontSize: { xs: '1rem', md: '1.2rem' }, color: '#666', lineHeight: 1.8 }}>
+              <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontSize: { xs: '1rem', md: '1.2rem' }, color: '#666', lineHeight: 1.8 }}>
                 Whether your goal is to move with ease, feel emotionally stronger, or simply live with more energy - we are here to guide you every step of the way.
               </Typography>
             </Box>
@@ -108,7 +108,7 @@ export default function AboutPageContent({ initialStaff }: AboutPageContentProps
               <Typography component="h2" sx={{ fontFamily: '"Playfair Display", serif', fontWeight: 700, fontSize: { xs: '2.5rem', md: '3.5rem' }, color: '#008d80', mb: 4 }}>
                 Our Team
               </Typography>
-              <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontSize: { xs: '1rem', md: '1.2rem' }, color: '#666', lineHeight: 1.8 }}>
+              <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontSize: { xs: '1rem', md: '1.2rem' }, color: '#666', lineHeight: 1.8 }}>
                 Our practitioners are licensed, experienced, and deeply passionate about what they do. Each brings unique expertise - from manual therapy and acupuncture to emotional and nutritional health - united by one goal: helping you heal safely and naturally.
               </Typography>
             </Box>
@@ -135,7 +135,7 @@ export default function AboutPageContent({ initialStaff }: AboutPageContentProps
                   <Typography sx={{ fontFamily: '"Playfair Display", serif', fontSize: '1.8rem', fontWeight: 700, color: '#008d80', mb: 2 }}>
                     {title}
                   </Typography>
-                  <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontSize: '1.1rem', color: '#666', lineHeight: 1.7 }}>
+                  <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontSize: '1.1rem', color: '#666', lineHeight: 1.7 }}>
                     {body}
                   </Typography>
                 </CardContent>
@@ -151,10 +151,10 @@ export default function AboutPageContent({ initialStaff }: AboutPageContentProps
             <Typography component="h2" sx={{ fontFamily: '"Playfair Display", serif', fontWeight: 700, fontSize: { xs: '2.5rem', md: '3.5rem' }, color: 'white', mb: 3 }}>
               Your Wellness Journey Starts Here
             </Typography>
-            <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontSize: { xs: '1.1rem', md: '1.3rem' }, color: 'rgba(255,255,255,0.95)', lineHeight: 1.8, maxWidth: '800px', mx: 'auto', mb: 5 }}>
+            <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontSize: { xs: '1.1rem', md: '1.3rem' }, color: 'rgba(255,255,255,0.95)', lineHeight: 1.8, maxWidth: '800px', mx: 'auto', mb: 5 }}>
               Better health begins with a single step - and we are here to walk that journey with you. Whether you are managing pain, recovering from an injury, or focusing on preventive care, our team is ready to help.
             </Typography>
-            <Button component={Link} href="/contact" variant="contained" size="large" startIcon={<Calendar size={24} weight="fill" />} sx={{ bgcolor: 'white', color: '#008d80', px: 5, py: 2, borderRadius: '50px', fontFamily: '"Source Sans Pro", sans-serif', fontWeight: 700, fontSize: '1.2rem', textTransform: 'none', boxShadow: '0 8px 24px rgba(0,0,0,0.2)', transition: 'all 0.3s ease', '&:hover': { bgcolor: 'rgba(255,255,255,0.95)', transform: 'translateY(-4px)', boxShadow: '0 12px 32px rgba(0,0,0,0.3)' } }}>
+            <Button component={Link} href="/contact" variant="contained" size="large" startIcon={<Calendar size={24} weight="fill" />} sx={{ bgcolor: 'white', color: '#008d80', px: 5, py: 2, borderRadius: '50px', fontFamily: '"Source Sans 3", sans-serif', fontWeight: 700, fontSize: '1.2rem', textTransform: 'none', boxShadow: '0 8px 24px rgba(0,0,0,0.2)', transition: 'all 0.3s ease', '&:hover': { bgcolor: 'rgba(255,255,255,0.95)', transform: 'translateY(-4px)', boxShadow: '0 12px 32px rgba(0,0,0,0.3)' } }}>
               Book Your Appointment
             </Button>
           </Box>

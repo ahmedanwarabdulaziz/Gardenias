@@ -171,7 +171,7 @@ export default function SquareCardForm({
       {!cardReady && !initError && (
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', py: 4, gap: 1.5 }}>
           <CircularProgress size={20} sx={{ color: '#008d80' }} />
-          <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', color: '#888', fontSize: '0.9rem' }}>
+          <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', color: '#888', fontSize: '0.9rem' }}>
             Loading secure payment form...
           </Typography>
         </Box>
@@ -190,7 +190,7 @@ export default function SquareCardForm({
         disabled={!cardReady || isLoading}
         sx={{
           bgcolor: '#008d80', color: 'white', textTransform: 'none',
-          fontFamily: '"Source Sans Pro", sans-serif', fontWeight: 700, fontSize: '1rem',
+          fontFamily: '"Source Sans 3", sans-serif', fontWeight: 700, fontSize: '1rem',
           py: 1.5, borderRadius: '12px', boxShadow: '0 4px 16px rgba(0,141,128,0.3)',
           '&:hover': { bgcolor: '#007067', boxShadow: '0 6px 24px rgba(0,141,128,0.4)' },
           '&.Mui-disabled': { bgcolor: '#ccc', color: 'white' },

@@ -12,8 +12,8 @@ export async function generateMetadata() {
 }
 
 const h2 = { fontFamily: '"Playfair Display", serif', fontWeight: 700, fontSize: { xs: '1.4rem', md: '1.7rem' }, color: '#008d80', mt: 5, mb: 2 };
-const body = { fontFamily: '"Source Sans Pro", sans-serif', fontSize: '1rem', color: '#444', lineHeight: 1.8, mb: 2 };
-const li = { fontFamily: '"Source Sans Pro", sans-serif', fontSize: '1rem', color: '#444', lineHeight: 1.8, mb: 1 };
+const body = { fontFamily: '"Source Sans 3", sans-serif', fontSize: '1rem', color: '#444', lineHeight: 1.8, mb: 2 };
+const li = { fontFamily: '"Source Sans 3", sans-serif', fontSize: '1rem', color: '#444', lineHeight: 1.8, mb: 1 };
 
 export default function PrivacyPolicyPage() {
   return (
@@ -22,7 +22,7 @@ export default function PrivacyPolicyPage() {
         <Typography component="h1" sx={{ fontFamily: '"Playfair Display", serif', fontWeight: 700, fontSize: { xs: '2.2rem', md: '3rem' }, color: '#008d80', mb: 1 }}>
           Privacy Policy
         </Typography>
-        <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', color: '#888', mb: 4 }}>
+        <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', color: '#888', mb: 4 }}>
           Last updated: {new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' })}
         </Typography>
 

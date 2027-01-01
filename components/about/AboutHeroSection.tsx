@@ -84,7 +84,7 @@ export default function AboutHeroSection({ title, subtitle, heroImage }: AboutHe
             }}
           >
             <House size={18} weight="fill" style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.8))' }} />
-            <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontSize: '0.9rem' }}>
+            <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontSize: '0.9rem' }}>
               Home
             </Typography>
           </Link>
@@ -92,7 +92,7 @@ export default function AboutHeroSection({ title, subtitle, heroImage }: AboutHe
             sx={{
               color: 'white',
               fontSize: '0.9rem',
-              fontFamily: '"Source Sans Pro", sans-serif',
+              fontFamily: '"Source Sans 3", sans-serif',
               textShadow: '0 2px 8px rgba(0,0,0,0.8)',
             }}
           >
@@ -123,7 +123,7 @@ export default function AboutHeroSection({ title, subtitle, heroImage }: AboutHe
           {subtitle && (
             <Typography
               sx={{
-                fontFamily: '"Source Sans Pro", sans-serif',
+                fontFamily: '"Source Sans 3", sans-serif',
                 fontSize: { xs: '1rem', md: '1.2rem' },
                 color: 'white',
                 fontWeight: 400,

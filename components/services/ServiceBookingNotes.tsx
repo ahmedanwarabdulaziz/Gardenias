@@ -546,7 +546,7 @@ export default function ServiceBookingNotes({
                 </Typography>
                 <Typography
                   sx={{
-                    fontFamily: 'Source Sans Pro, sans-serif',
+                    fontFamily: '"Source Sans 3", sans-serif',
                     fontSize: '1.05rem',
                     lineHeight: 1.8,
                     color: '#333',
@@ -588,7 +588,7 @@ export default function ServiceBookingNotes({
                 </Typography>
                 <Typography
                   sx={{
-                    fontFamily: 'Source Sans Pro, sans-serif',
+                    fontFamily: '"Source Sans 3", sans-serif',
                     fontSize: '1.05rem',
                     lineHeight: 1.8,
                     color: '#333',

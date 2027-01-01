@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Playfair_Display, Source_Sans_3 } from 'next/font/google';
 import ThemeProvider from '@/components/ThemeProvider';
 import Analytics from '@/components/shared/Analytics';
 import ConditionalLayout from '@/components/shared/ConditionalLayout';
@@ -13,6 +14,10 @@ import {
 import { SITE_CONFIG } from '@/lib/seo/config';
 import '@/styles/globals.css';
 import '@/styles/accessibility.css';
+
+// Fonts are served from our own site so no outside stylesheet delays the page.
+const playfair = Playfair_Display({ subsets: ['latin'], display: 'swap' });
+const sourceSans = Source_Sans_3({ subsets: ['latin'], display: 'swap' });
 
 export const metadata: Metadata = {
   title: 'Gardenias Healthcare - Professional Medical Services',
@@ -109,16 +114,11 @@ export default async function RootLayout({
         <link rel="icon" type="image/png" href="/images/logoo.png" />
         <meta name="theme-color" content="#008d80" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Source+Sans+Pro:wght@300;400;600;700&display=swap"
-          rel="stylesheet"
-        />
       </head>
       <body
+        className={`${playfair.className} ${sourceSans.className}`}
         suppressHydrationWarning={true}
-        style={{ fontFamily: '"Source Sans Pro", sans-serif' }}
+        style={{ fontFamily: '"Source Sans 3", sans-serif' }}
       >
         <ThemeProvider>
           <ConditionalLayout

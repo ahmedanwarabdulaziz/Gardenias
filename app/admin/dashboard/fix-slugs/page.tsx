@@ -88,7 +88,7 @@ export default function FixSlugsPage() {
 
         <Typography
           sx={{
-            fontFamily: '"Source Sans Pro", sans-serif',
+            fontFamily: '"Source Sans 3", sans-serif',
             color: '#666',
             mb: 4,
             lineHeight: 1.6,
@@ -121,7 +121,7 @@ export default function FixSlugsPage() {
               py: 1.5,
               fontSize: '1rem',
               fontWeight: 700,
-              fontFamily: '"Source Sans Pro", sans-serif',
+              fontFamily: '"Source Sans 3", sans-serif',
               '&:hover': {
                 bgcolor: '#007067',
               },
@@ -134,7 +134,7 @@ export default function FixSlugsPage() {
         {loading && (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, my: 4 }}>
             <CircularProgress size={24} sx={{ color: '#008d80' }} />
-            <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', color: '#666' }}>
+            <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', color: '#666' }}>
               Updating services...
             </Typography>
           </Box>
@@ -145,7 +145,7 @@ export default function FixSlugsPage() {
             <Typography
               variant="h6"
               sx={{
-                fontFamily: '"Source Sans Pro", sans-serif',
+                fontFamily: '"Source Sans 3", sans-serif',
                 fontWeight: 700,
                 mb: 2,
                 color: '#333',
@@ -175,11 +175,11 @@ export default function FixSlugsPage() {
                     primary={result.name}
                     secondary={`Slug: ${result.slug}`}
                     primaryTypographyProps={{
-                      fontFamily: '"Source Sans Pro", sans-serif',
+                      fontFamily: '"Source Sans 3", sans-serif',
                       fontWeight: 600,
                     }}
                     secondaryTypographyProps={{
-                      fontFamily: '"Source Sans Pro", sans-serif',
+                      fontFamily: '"Source Sans 3", sans-serif',
                       fontSize: '0.85rem',
                     }}
                   />

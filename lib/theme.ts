@@ -23,7 +23,7 @@ export const theme = createTheme({
     },
   },
   typography: {
-    fontFamily: '"Source Sans Pro", "Roboto", "Helvetica", "Arial", sans-serif',
+    fontFamily: '"Source Sans 3", "Roboto", "Helvetica", "Arial", sans-serif',
     h1: {
       fontFamily: '"Playfair Display", "Georgia", serif',
       fontWeight: 600,

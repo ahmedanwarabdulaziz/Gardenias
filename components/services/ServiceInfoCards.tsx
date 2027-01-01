@@ -106,7 +106,7 @@ export default function ServiceInfoCards({
                       >
                         <Typography
                           sx={{
-                            fontFamily: 'Source Sans Pro, sans-serif',
+                            fontFamily: '"Source Sans 3", sans-serif',
                             color: '#ffffff',
                             fontSize: '1rem',
                             lineHeight: 1.8,

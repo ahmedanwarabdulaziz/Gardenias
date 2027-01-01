@@ -86,7 +86,7 @@ export default function ServiceContraindicationsSection({
                     >
                       <Typography
                         sx={{
-                          fontFamily: 'Source Sans Pro, sans-serif',
+                          fontFamily: '"Source Sans 3", sans-serif',
                           color: '#ffffff',
                           fontSize: '1rem',
                           lineHeight: 1.8,
@@ -147,7 +147,7 @@ export default function ServiceContraindicationsSection({
                   </Typography>
                   <Typography
                     sx={{
-                      fontFamily: 'Source Sans Pro, sans-serif',
+                      fontFamily: '"Source Sans 3", sans-serif',
                       color: '#ffffff',
                       fontSize: '1rem',
                       lineHeight: 1.8,

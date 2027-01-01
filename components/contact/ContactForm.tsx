@@ -229,7 +229,7 @@ export default function ContactForm() {
           py: 2,
           px: 4,
           borderRadius: '50px',
-          fontFamily: '"Source Sans Pro", sans-serif',
+          fontFamily: '"Source Sans 3", sans-serif',
           fontWeight: 700,
           fontSize: '1.1rem',
           textTransform: 'none',

@@ -100,7 +100,7 @@ export default function StaffHeroSection({
             }}
           >
             <House size={18} weight="fill" style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.8))' }} />
-            <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontSize: '0.9rem' }}>
+            <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontSize: '0.9rem' }}>
               Home
             </Typography>
           </Link>
@@ -110,7 +110,7 @@ export default function StaffHeroSection({
               color: 'white',
               textDecoration: 'none',
               fontSize: '0.9rem',
-              fontFamily: '"Source Sans Pro", sans-serif',
+              fontFamily: '"Source Sans 3", sans-serif',
               textShadow: '0 2px 8px rgba(0,0,0,0.8)',
               '&:hover': {
                 color: 'white',
@@ -124,7 +124,7 @@ export default function StaffHeroSection({
             sx={{
               color: 'white',
               fontSize: '0.9rem',
-              fontFamily: '"Source Sans Pro", sans-serif',
+              fontFamily: '"Source Sans 3", sans-serif',
               textShadow: '0 2px 8px rgba(0,0,0,0.8)',
             }}
           >
@@ -144,7 +144,7 @@ export default function StaffHeroSection({
                 color: '#008d80',
                 fontWeight: 700,
                 fontSize: '0.85rem',
-                fontFamily: '"Source Sans Pro", sans-serif',
+                fontFamily: '"Source Sans 3", sans-serif',
                 border: '2px solid #008d80',
                 px: 1,
                 textTransform: 'uppercase',
@@ -175,7 +175,7 @@ export default function StaffHeroSection({
         {/* Title */}
         <Typography
           sx={{
-            fontFamily: '"Source Sans Pro", sans-serif',
+            fontFamily: '"Source Sans 3", sans-serif',
             fontSize: { xs: '1.3rem', md: '1.5rem' },
             color: 'white',
             fontWeight: 600,
@@ -190,7 +190,7 @@ export default function StaffHeroSection({
         {shortBio && (
           <Typography
             sx={{
-              fontFamily: '"Source Sans Pro", sans-serif',
+              fontFamily: '"Source Sans 3", sans-serif',
               fontSize: { xs: '1rem', md: '1.2rem' },
               color: 'white',
               lineHeight: { xs: 1.5, md: 1.8 },
@@ -220,7 +220,7 @@ export default function StaffHeroSection({
                   px: 4,
                   py: 2,
                   borderRadius: '50px',
-                  fontFamily: '"Source Sans Pro", sans-serif',
+                  fontFamily: '"Source Sans 3", sans-serif',
                   fontWeight: 700,
                   fontSize: '1rem',
                   textTransform: 'none',
@@ -251,7 +251,7 @@ export default function StaffHeroSection({
               <Box sx={{ textAlign: { xs: 'left', lg: 'right' } }}>
                 <Typography
                   sx={{
-                    fontFamily: '"Source Sans Pro", sans-serif',
+                    fontFamily: '"Source Sans 3", sans-serif',
                     fontSize: '0.85rem',
                     color: 'rgba(255,255,255,0.8)',
                     fontWeight: 500,
@@ -264,7 +264,7 @@ export default function StaffHeroSection({
                 </Typography>
                 <Typography
                   sx={{
-                    fontFamily: '"Source Sans Pro", sans-serif',
+                    fontFamily: '"Source Sans 3", sans-serif',
                     fontSize: '1.3rem',
                     fontWeight: 700,
                     color: 'white',
@@ -281,7 +281,7 @@ export default function StaffHeroSection({
               <Box sx={{ textAlign: { xs: 'left', lg: 'right' } }}>
                 <Typography
                   sx={{
-                    fontFamily: '"Source Sans Pro", sans-serif',
+                    fontFamily: '"Source Sans 3", sans-serif',
                     fontSize: '0.8rem',
                     color: 'rgba(255,255,255,0.7)',
                     fontWeight: 500,
@@ -303,7 +303,7 @@ export default function StaffHeroSection({
                         color: '#00d4c0',
                         fontWeight: 600,
                         fontSize: '0.75rem',
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         border: '1px solid rgba(0,141,128,0.3)',
                         '& .MuiChip-label': {
                           px: 1.5,

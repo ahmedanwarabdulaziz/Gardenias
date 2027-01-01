@@ -86,7 +86,7 @@ export default async function ContactPage() {
               </Typography>
               <Typography
                 sx={{
-                  fontFamily: '"Source Sans Pro", sans-serif',
+                  fontFamily: '"Source Sans 3", sans-serif',
                   fontSize: '1.1rem',
                   color: '#666',
                   mb: 4,
@@ -131,7 +131,7 @@ export default async function ContactPage() {
           </Typography>
           <Typography
             sx={{
-              fontFamily: '"Source Sans Pro", sans-serif',
+              fontFamily: '"Source Sans 3", sans-serif',
               fontSize: { xs: '1rem', md: '1.1rem' },
               color: '#666',
               mb: 5,
@@ -175,7 +175,7 @@ export default async function ContactPage() {
                 px: 4,
                 py: 2,
                 borderRadius: '50px',
-                fontFamily: '"Source Sans Pro", sans-serif',
+                fontFamily: '"Source Sans 3", sans-serif',
                 fontWeight: 700,
                 fontSize: '1.1rem',
                 textDecoration: 'none',

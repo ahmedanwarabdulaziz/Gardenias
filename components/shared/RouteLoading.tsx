@@ -16,7 +16,7 @@ export default function RouteLoading({
       <Container maxWidth="lg">
         <Typography
           sx={{
-            fontFamily: '"Source Sans Pro", sans-serif',
+            fontFamily: '"Source Sans 3", sans-serif',
             fontWeight: 700,
             color: '#008d80',
             textTransform: 'uppercase',

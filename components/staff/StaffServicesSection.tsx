@@ -40,7 +40,7 @@ export default function StaffServicesSection({ staffName, categories, services }
         </Typography>
         <Typography
           sx={{
-            fontFamily: '"Source Sans Pro", sans-serif',
+            fontFamily: '"Source Sans 3", sans-serif',
             fontSize: '1.1rem',
             color: '#666',
             mb: 5,
@@ -204,7 +204,7 @@ export default function StaffServicesSection({ staffName, categories, services }
                         
                         <Typography
                           sx={{
-                            fontFamily: '"Source Sans Pro", sans-serif',
+                            fontFamily: '"Source Sans 3", sans-serif',
                             fontWeight: 700,
                             fontSize: { xs: '1.1rem', md: '1.3rem' },
                             color: 'white',
@@ -325,7 +325,7 @@ export default function StaffServicesSection({ staffName, categories, services }
                       {/* Service Title - At Bottom of Banner */}
                       <Typography
                         sx={{
-                          fontFamily: '"Source Sans Pro", sans-serif',
+                          fontFamily: '"Source Sans 3", sans-serif',
                           fontWeight: 700,
                           fontSize: '1.25rem',
                           color: 'white',
@@ -345,7 +345,7 @@ export default function StaffServicesSection({ staffName, categories, services }
                       
                       <Typography
                         sx={{
-                          fontFamily: '"Source Sans Pro", sans-serif',
+                          fontFamily: '"Source Sans 3", sans-serif',
                           fontSize: '0.95rem',
                           color: '#666',
                           lineHeight: 1.6,
@@ -361,7 +361,7 @@ export default function StaffServicesSection({ staffName, categories, services }
                         <Box sx={{ mb: 2 }}>
                           <Typography
                             sx={{
-                              fontFamily: '"Source Sans Pro", sans-serif',
+                              fontFamily: '"Source Sans 3", sans-serif',
                               fontSize: '0.75rem',
                               fontWeight: 600,
                               color: '#767676',
@@ -383,7 +383,7 @@ export default function StaffServicesSection({ staffName, categories, services }
                                   color: '#008d80',
                                   fontWeight: 600,
                                   fontSize: '0.8rem',
-                                  fontFamily: '"Source Sans Pro", sans-serif',
+                                  fontFamily: '"Source Sans 3", sans-serif',
                                   border: '1px solid #008d8030',
                                 }}
                               />
@@ -404,7 +404,7 @@ export default function StaffServicesSection({ staffName, categories, services }
                         >
                           <Typography
                             sx={{
-                              fontFamily: '"Source Sans Pro", sans-serif',
+                              fontFamily: '"Source Sans 3", sans-serif',
                               fontSize: '0.85rem',
                               color: '#767676',
                               fontWeight: 500,
@@ -414,7 +414,7 @@ export default function StaffServicesSection({ staffName, categories, services }
                           </Typography>
                           <Typography
                             sx={{
-                              fontFamily: '"Source Sans Pro", sans-serif',
+                              fontFamily: '"Source Sans 3", sans-serif',
                               fontSize: '1.5rem',
                               fontWeight: 700,
                               color: '#008d80',
@@ -458,7 +458,7 @@ export default function StaffServicesSection({ staffName, categories, services }
                           >
                             <Typography
                               sx={{
-                                fontFamily: '"Source Sans Pro", sans-serif',
+                                fontFamily: '"Source Sans 3", sans-serif',
                                 fontWeight: 600,
                                 fontSize: '0.9rem',
                               }}
@@ -487,7 +487,7 @@ export default function StaffServicesSection({ staffName, categories, services }
                               px: 3,
                               py: 1,
                               borderRadius: '8px',
-                              fontFamily: '"Source Sans Pro", sans-serif',
+                              fontFamily: '"Source Sans 3", sans-serif',
                               fontWeight: 700,
                               fontSize: '0.9rem',
                               textDecoration: 'none',
@@ -515,7 +515,7 @@ export default function StaffServicesSection({ staffName, categories, services }
               <Box sx={{ gridColumn: '1 / -1', textAlign: 'center', py: 8 }}>
                 <Typography 
                   sx={{ 
-                    fontFamily: '"Source Sans Pro", sans-serif',
+                    fontFamily: '"Source Sans 3", sans-serif',
                     color: '#767676', 
                     fontSize: '1.1rem',
                   }}

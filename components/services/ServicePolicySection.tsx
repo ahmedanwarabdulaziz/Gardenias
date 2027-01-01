@@ -80,7 +80,7 @@ export default function ServicePolicySection({
               <Box sx={{ mb: 2 }}>{item.icon}</Box>
               <Typography
                 sx={{
-                  fontFamily: 'Source Sans Pro, sans-serif',
+                  fontFamily: '"Source Sans 3", sans-serif',
                   fontWeight: 700,
                   fontSize: '1.1rem',
                   color: '#333',
@@ -92,7 +92,7 @@ export default function ServicePolicySection({
               {item.description && (
                 <Typography
                   sx={{
-                    fontFamily: 'Source Sans Pro, sans-serif',
+                    fontFamily: '"Source Sans 3", sans-serif',
                     fontSize: '0.95rem',
                     color: '#666',
                     lineHeight: 1.7,

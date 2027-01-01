@@ -58,7 +58,7 @@ export default function StaffSection() {
             <Users size={24} weight="duotone" color="#008d80" />
             <Typography
               sx={{
-                fontFamily: '"Source Sans Pro", sans-serif',
+                fontFamily: '"Source Sans 3", sans-serif',
                 fontSize: '0.9rem',
                 fontWeight: 600,
                 color: '#008d80',
@@ -84,7 +84,7 @@ export default function StaffSection() {
           </Typography>
           <Typography
             sx={{
-              fontFamily: '"Source Sans Pro", sans-serif',
+              fontFamily: '"Source Sans 3", sans-serif',
               fontSize: { xs: '1.1rem', md: '1.2rem' },
               color: '#666',
               maxWidth: '700px',
@@ -189,7 +189,7 @@ export default function StaffSection() {
                 {member.credentials && (
                   <Typography
                     sx={{
-                      fontFamily: '"Source Sans Pro", sans-serif',
+                      fontFamily: '"Source Sans 3", sans-serif',
                       fontSize: '0.85rem',
                       color: '#008d80',
                       fontWeight: 600,
@@ -203,7 +203,7 @@ export default function StaffSection() {
 
                 <Typography
                   sx={{
-                    fontFamily: '"Source Sans Pro", sans-serif',
+                    fontFamily: '"Source Sans 3", sans-serif',
                     fontSize: '1rem',
                     color: '#666',
                     fontWeight: 600,
@@ -217,7 +217,7 @@ export default function StaffSection() {
                 {/* Description */}
                 <Typography
                   sx={{
-                    fontFamily: '"Source Sans Pro", sans-serif',
+                    fontFamily: '"Source Sans 3", sans-serif',
                     fontSize: '0.95rem',
                     color: '#666',
                     lineHeight: 1.6,
@@ -237,7 +237,7 @@ export default function StaffSection() {
                       <Star size={18} weight="duotone" color="#008d80" />
                       <Typography
                         sx={{
-                          fontFamily: '"Source Sans Pro", sans-serif',
+                          fontFamily: '"Source Sans 3", sans-serif',
                           fontSize: '0.85rem',
                           color: '#666',
                         }}
@@ -253,7 +253,7 @@ export default function StaffSection() {
                       <Globe size={18} weight="duotone" color="#008d80" />
                       <Typography
                         sx={{
-                          fontFamily: '"Source Sans Pro", sans-serif',
+                          fontFamily: '"Source Sans 3", sans-serif',
                           fontSize: '0.85rem',
                           color: '#666',
                         }}
@@ -269,7 +269,7 @@ export default function StaffSection() {
                   <Box>
                     <Typography
                       sx={{
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         fontSize: '0.75rem',
                         fontWeight: 600,
                         color: '#767676',
@@ -292,7 +292,7 @@ export default function StaffSection() {
                             color: '#008d80',
                             fontWeight: 600,
                             fontSize: '0.75rem',
-                            fontFamily: '"Source Sans Pro", sans-serif',
+                            fontFamily: '"Source Sans 3", sans-serif',
                             border: '1px solid #008d8030',
                           }}
                         />

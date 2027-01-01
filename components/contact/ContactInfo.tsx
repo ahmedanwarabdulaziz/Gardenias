@@ -48,7 +48,7 @@ export default function ContactInfo() {
           <Box>
             <Typography
               sx={{
-                fontFamily: '"Source Sans Pro", sans-serif',
+                fontFamily: '"Source Sans 3", sans-serif',
                 fontWeight: 700,
                 fontSize: '1.1rem',
                 color: '#333',
@@ -59,7 +59,7 @@ export default function ContactInfo() {
             </Typography>
               <Typography
                 sx={{
-                  fontFamily: '"Source Sans Pro", sans-serif',
+                  fontFamily: '"Source Sans 3", sans-serif',
                   fontSize: '1rem',
                   color: '#666',
                 }}
@@ -99,7 +99,7 @@ export default function ContactInfo() {
           <Box>
             <Typography
               sx={{
-                fontFamily: '"Source Sans Pro", sans-serif',
+                fontFamily: '"Source Sans 3", sans-serif',
                 fontWeight: 700,
                 fontSize: '1.1rem',
                 color: '#333',
@@ -110,7 +110,7 @@ export default function ContactInfo() {
             </Typography>
               <Typography
                 sx={{
-                  fontFamily: '"Source Sans Pro", sans-serif',
+                  fontFamily: '"Source Sans 3", sans-serif',
                   fontSize: '1rem',
                   color: '#666',
                 }}
@@ -150,7 +150,7 @@ export default function ContactInfo() {
           <Box>
             <Typography
               sx={{
-                fontFamily: '"Source Sans Pro", sans-serif',
+                fontFamily: '"Source Sans 3", sans-serif',
                 fontWeight: 700,
                 fontSize: '1.1rem',
                 color: '#333',
@@ -161,7 +161,7 @@ export default function ContactInfo() {
             </Typography>
               <Typography
                 sx={{
-                  fontFamily: '"Source Sans Pro", sans-serif',
+                  fontFamily: '"Source Sans 3", sans-serif',
                   fontSize: '1rem',
                   color: '#666',
                   lineHeight: 1.6,
@@ -204,7 +204,7 @@ export default function ContactInfo() {
           <Box>
             <Typography
               sx={{
-                fontFamily: '"Source Sans Pro", sans-serif',
+                fontFamily: '"Source Sans 3", sans-serif',
                 fontWeight: 700,
                 fontSize: '1.1rem',
                 color: '#333',
@@ -215,7 +215,7 @@ export default function ContactInfo() {
             </Typography>
               <Typography
                 sx={{
-                  fontFamily: '"Source Sans Pro", sans-serif',
+                  fontFamily: '"Source Sans 3", sans-serif',
                   fontSize: '1rem',
                   color: '#666',
                   lineHeight: 1.6,

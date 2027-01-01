@@ -79,7 +79,7 @@ export default function ServiceHeroSection({
             }}
           >
             <House size={18} weight="fill" />
-            <Typography sx={{ fontFamily: '"Source Sans Pro", sans-serif', fontSize: '0.9rem' }}>
+            <Typography sx={{ fontFamily: '"Source Sans 3", sans-serif', fontSize: '0.9rem' }}>
               Home
             </Typography>
           </Link>
@@ -89,7 +89,7 @@ export default function ServiceHeroSection({
               color: 'rgba(255,255,255,0.9)',
               textDecoration: 'none',
               fontSize: '0.9rem',
-              fontFamily: '"Source Sans Pro", sans-serif',
+              fontFamily: '"Source Sans 3", sans-serif',
               '&:hover': {
                 color: 'white',
               },
@@ -102,7 +102,7 @@ export default function ServiceHeroSection({
               sx={{
                 color: 'rgba(255,255,255,0.7)',
                 fontSize: '0.9rem',
-                fontFamily: '"Source Sans Pro", sans-serif',
+                fontFamily: '"Source Sans 3", sans-serif',
               }}
             >
               {categoryName}
@@ -120,7 +120,7 @@ export default function ServiceHeroSection({
                 color: '#00d4c0',
                 fontWeight: 700,
                 fontSize: '0.85rem',
-                fontFamily: '"Source Sans Pro", sans-serif',
+                fontFamily: '"Source Sans 3", sans-serif',
                 border: '1px solid rgba(0,212,192,0.5)',
                 px: 1,
                 textTransform: 'uppercase',
@@ -150,7 +150,7 @@ export default function ServiceHeroSection({
         {/* Short Description */}
         <Typography
           sx={{
-            fontFamily: '"Source Sans Pro", sans-serif',
+            fontFamily: '"Source Sans 3", sans-serif',
             fontSize: { xs: '1.1rem', md: '1.3rem' },
             color: 'rgba(255,255,255,0.95)',
             lineHeight: 1.8,
@@ -177,7 +177,7 @@ export default function ServiceHeroSection({
                   px: 6,
                   py: 3,
                   borderRadius: '50px',
-                  fontFamily: '"Source Sans Pro", sans-serif',
+                  fontFamily: '"Source Sans 3", sans-serif',
                   fontWeight: 700,
                   fontSize: '1.2rem',
                   textTransform: 'none',
@@ -208,7 +208,7 @@ export default function ServiceHeroSection({
               <Box sx={{ textAlign: { xs: 'left', lg: 'right' } }}>
                 <Typography
                   sx={{
-                    fontFamily: '"Source Sans Pro", sans-serif',
+                    fontFamily: '"Source Sans 3", sans-serif',
                     fontSize: '0.85rem',
                     color: 'rgba(255,255,255,0.8)',
                     fontWeight: 500,
@@ -221,7 +221,7 @@ export default function ServiceHeroSection({
                 </Typography>
                 <Typography
                   sx={{
-                    fontFamily: '"Source Sans Pro", sans-serif',
+                    fontFamily: '"Source Sans 3", sans-serif',
                     fontSize: '1.5rem',
                     fontWeight: 700,
                     color: 'white',
@@ -238,7 +238,7 @@ export default function ServiceHeroSection({
               <Box sx={{ textAlign: { xs: 'left', lg: 'right' } }}>
                 <Typography
                   sx={{
-                    fontFamily: '"Source Sans Pro", sans-serif',
+                    fontFamily: '"Source Sans 3", sans-serif',
                     fontSize: '0.8rem',
                     color: 'rgba(255,255,255,0.7)',
                     fontWeight: 500,
@@ -260,7 +260,7 @@ export default function ServiceHeroSection({
                         color: '#00d4c0',
                         fontWeight: 600,
                         fontSize: '0.75rem',
-                        fontFamily: '"Source Sans Pro", sans-serif',
+                        fontFamily: '"Source Sans 3", sans-serif',
                         border: '1px solid rgba(0,141,128,0.3)',
                         '& .MuiChip-label': {
                           px: 1.5,

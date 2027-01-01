@@ -79,7 +79,7 @@ export default function ConditionalLayout({
               </Typography>
               <Typography
                 sx={{
-                  fontFamily: '"Source Sans Pro", sans-serif',
+                  fontFamily: '"Source Sans 3", sans-serif',
                   fontSize: { xs: '1.05rem', md: '1.2rem' },
                   color: '#5f6f69',
                   maxWidth: '720px',
@@ -106,7 +106,7 @@ export default function ConditionalLayout({
                     bgcolor: '#008d80',
                     color: 'white',
                     textTransform: 'none',
-                    fontFamily: '"Source Sans Pro", sans-serif',
+                    fontFamily: '"Source Sans 3", sans-serif',
                     fontWeight: 700,
                     px: 4,
                     py: 1.5,
@@ -126,7 +126,7 @@ export default function ConditionalLayout({
                     color: '#008d80',
                     borderColor: '#008d80',
                     textTransform: 'none',
-                    fontFamily: '"Source Sans Pro", sans-serif',
+                    fontFamily: '"Source Sans 3", sans-serif',
                     fontWeight: 700,
                     px: 4,
                     py: 1.5,
